@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs · ASX</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-page="docs">
+<header>
+<div class="wrap nav">
+<a class="logo" href="index.html" data-keep-version>ASX</a>
+<nav class="nav-links" aria-label="Site">
+<a href="docs.html" data-keep-version aria-current="page">Docs</a>
+</nav>
+<label class="version" for="version">Version
+<select id="version">
+<option value="">Latest</option>
+</select>
+</label>
+<a class="btn btn-install" href="index.html#install" data-keep-version>Install</a>
+</div>
+</header>
+<main class="wrap doc-layout">
+<nav class="toc" aria-label="Documentation">
+<a href="#install">Install</a>
+<a href="#start">Start</a>
+<a href="#switch">Switch</a>
+<a href="#add">Add a profile</a>
+<a href="#protect">Protect</a>
+<a href="#remove">Remove</a>
+</nav>
+<article class="doc">
+<p class="kicker" id="doc-kicker">Latest · v0.2.0</p>
+<h1>Documentation</h1>
+<p id="doc-blurb">Install ASX with one command on macOS, Linux, and Windows. Choose an older tag here when you want that build.</p>
+
+<section id="install">
+<h2>Install</h2>
+<div class="block" id="doc-unix">
+<p>On macOS or Linux, this command downloads the release, checks the file, and puts <code>asx</code> in your personal programs folder.</p>
+<pre><code>curl -fsSL https://noobyco.github.io/asx/install.sh | bash</code></pre>
+</div>
+<div class="block" id="doc-windows">
+<p>On Windows, paste this into PowerShell. It checks the file and puts asx.exe on your user PATH.</p>
+<pre><code>powershell -c "irm https://raw.githubusercontent.com/noobyco/asx/main/docs/install.ps1 | iex"</code></pre>
+</div>
+<p>Open a new terminal and run <code>asx init</code>. The prompt setup is for Bash, Zsh, Fish, or PowerShell 7. You need the AWS CLI. IAM Identity Center needs AWS CLI version 2.</p>
+<p><a id="release-files" href="https://github.com/noobyco/asx/releases/latest">Latest release files</a></p>
+</section>
+
+<section id="start">
+<h2>Start</h2>
+<p>Setup can reuse an AWS profile or add one, choose which profile new terminals should use, and show the shell hook before saving it. If Bash already sends every command to Floci, run <code>asx migrate</code> with Floci running before setup. Open a new terminal after the hook is installed.</p>
+</section>
+
+<section id="switch">
+<h2>Switch</h2>
+<ul>
+<li><code>asx</code> opens a picker. Escape keeps the current profile.</li>
+<li><code>asx work</code> or <code>asx use work</code> switches this terminal. Use <code>asx use</code> when the name matches a command.</li>
+<li><code>asx status</code> shows where the next <code>aws</code> command will go.</li>
+<li><code>asx default floci</code> saves a startup profile. <code>asx reset</code> applies it here.</li>
+<li><code>asx login work</code> renews an IAM Identity Center session.</li>
+</ul>
+</section>
+
+<section id="add">
+<h2>Add a profile</h2>
+<p>Run <code>asx add work</code> and choose a type. <code>aws</code> asks the AWS CLI for keys and a region. <code>sso</code> uses AWS CLI version 2. <code>floci</code> talks to <code>localhost.floci.io:4566</code>. <code>localstack</code> talks to <code>localhost:4566</code>. A custom endpoint needs <code>asx trust</code> before you switch to it.</p>
+</section>
+
+<section id="protect">
+<h2>Protect an account</h2>
+<pre><code>asx protect production on
+asx expect production 123456789012</code></pre>
+<p>Use your own account ID. ASX asks before it switches to a protected profile, including at startup. If the check fails, the current profile stays selected. An <code>aws</code> command can still pass its own <code>--profile</code> flag.</p>
+</section>
+
+<section id="remove">
+<h2>Remove</h2>
+<p>Run <code>asx remove</code> with the same shell and startup file you used during setup, restart the terminal, and delete the program. AWS profiles stay in place. Floci migration backups are timestamped <code>.asx-*.bak</code> files. Compare them with your current files before you restore anything.</p>
+</section>
+</article>
+</main>
+<footer class="wrap">
+<span>ASX · MIT license</span>
+<a href="index.html" data-keep-version>Install</a>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

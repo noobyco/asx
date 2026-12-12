@@ -87,4 +87,4 @@ Replace the example ID with your AWS account ID. ASX asks for confirmation befor
 - **Remove ASX.** Run `asx remove` with the same `--shell` and `--rc` options used during setup, if any. Restart the shell and delete the binary. Your AWS profiles are preserved.
 - **Roll back a Floci migration.** Compare the timestamped `.asx-*.bak` files with your current shell and AWS files before restoring them. Remove only the new Floci profile sections from files created during migration. The backups may contain credentials.
 
-[Install and demo](https://noobyco.github.io/asx/) · [Development and release](docs/release.md) · [MIT license](LICENSE)
+[Install](https://noobyco.github.io/asx/) · [Documentation](https://noobyco.github.io/asx/docs.html) · [Development and release](docs/release.md) · [MIT license](LICENSE)
