@@ -16,7 +16,7 @@ case "$(uname -s)" in
   Darwin) os=darwin ;;
   *)
     echo "This installer supports macOS and Linux." >&2
-    echo "On Windows, download the zip from https://github.com/${repo}/releases/latest" >&2
+    echo "On Windows, run: powershell -c \"irm https://raw.githubusercontent.com/noobyco/asx/main/docs/install.ps1 | iex\"" >&2
     exit 1
     ;;
 esac

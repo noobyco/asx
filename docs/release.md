@@ -15,13 +15,14 @@ goreleaser check
 goreleaser release --snapshot --clean
 bash tests/release.sh
 bash tests/install.sh
+pwsh -File tests/install.ps1
 ```
 
 The integration suite creates temporary homes with a stub CLI. The native routing test requires free loopback port 4566 and loopback DNS for localhost.floci.io. It starts its own HTTP fixture and uses isolated dummy credentials. Run it separately with CLI v1 and v2 first on PATH. CI exercises both. Real AWS sign-in and identity checks require a separate, authorized account test.
 
 ## Releases
 
-People install the latest published GitHub Release. On macOS and Linux that is [install.sh](https://noobyco.github.io/asx/install.sh), which checks `checksums.txt` and copies `asx` to `~/.local/bin/asx`. On Windows the release zip supplies `asx.exe`. [v0.1.0](https://github.com/noobyco/asx/releases/tag/v0.1.0) is the current release.
+People install the latest published GitHub Release. On macOS and Linux, [install.sh](https://noobyco.github.io/asx/install.sh) checks `checksums.txt` and copies `asx` to `~/.local/bin/asx`. On Windows, [install.ps1](https://raw.githubusercontent.com/noobyco/asx/main/docs/install.ps1) does the same for `asx.exe` and adds that folder to the user PATH. [v0.1.0](https://github.com/noobyco/asx/releases/tag/v0.1.0) is the current release.
 
 A tag named `v*.*.*` runs the release workflow. GoReleaser builds amd64 and arm64 archives for Linux, macOS and Windows, plus Debian and RPM packages and `checksums.txt`. It leaves the GitHub Release as a draft. Publish the draft after the asset names and checksums match the snapshot tests. The installer does not see drafts.
 
