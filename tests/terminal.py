@@ -55,7 +55,10 @@ class Terminal(unittest.TestCase):
         (self.home / ".bashrc").write_text(self.call("shell", "bash"))
 
         def start():
-            return self.spawn("bash", "--noprofile", "-i", PS1="ready> ")
+            child = self.spawn("bash", "--noprofile", "--norc", "-i")
+            child.expect(r"[^\r\n]*[>$] ")
+            child.sendline("PS1='ready> '; source .bashrc")
+            return child
 
         first = start()
         first.expect_exact("[AWS work] ready> ")
