@@ -130,6 +130,7 @@ Endpoint reachable</pre>
 <div><dt>asx default floci</dt><dd>Save a preference for new interactive shells. Run <code>asx reset</code> to apply it here.</dd></div>
 <div><dt>asx add sandbox</dt><dd>Choose Floci, LocalStack, a trusted custom emulator, AWS or SSO.</dd></div>
 <div><dt>asx status</dt><dd>Inspect overrides and verification. Use <code>asx check work</code> for a fresh read-only check.</dd></div>
+<div><dt>asx login work</dt><dd>Renew an AWS CLI v2 SSO session.</dd></div>
 <div><dt>asx prompt on</dt><dd>Show a label. Set a color with <code>asx color work blue</code>. Set NO_COLOR for plain text.</dd></div>
 <div><dt>asx project work</dt><dd>Suggest work in this directory. You decide when to switch.</dd></div>
 </dl>
@@ -151,7 +152,7 @@ const curlCommand = 'curl -fsSL https://noobyco.github.io/asx/install.sh | bash'
 const installOptions = {
   macos: { shell: 'Terminal', commands: curlCommand, requirements: 'Installs the latest published release into ~/.local/bin. Requires the AWS CLI. Use AWS CLI v2 for SSO.' },
   linux: { shell: 'Terminal', commands: curlCommand, requirements: 'Installs the latest published release into ~/.local/bin. Requires the AWS CLI. Use AWS CLI v2 for SSO.' },
-  windows: { shell: 'PowerShell 7', commands: 'Download asx.exe from the latest GitHub release, put it on your PATH, then:\n.\\asx.exe init --shell pwsh --rc "$PROFILE"', requirements: 'Download the Windows zip from the latest release. Requires PowerShell 7 and the AWS CLI. Use AWS CLI v2 for SSO.' }
+  windows: { shell: 'PowerShell 7', commands: 'Download asx.exe from https://github.com/noobyco/asx/releases/latest, put it on your PATH, then:\n.\\asx.exe init --shell pwsh --rc "$PROFILE"', requirements: 'Download the Windows zip from the latest release. Requires PowerShell 7 and the AWS CLI. Use AWS CLI v2 for SSO.' }
 }
 const platformButtons = document.querySelectorAll('[data-platform]')
 const installCommand = document.querySelector('#install-command')

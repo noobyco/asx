@@ -16,7 +16,7 @@ Open a new terminal and run `asx init`. The installer puts the binary at `~/.loc
 
 On Windows, download `asx.exe` from the [latest release](https://github.com/noobyco/asx/releases/latest), put it on your PATH, then run `.\asx.exe init --shell pwsh --rc "$PROFILE"`.
 
-To build from a checkout instead, you need Go 1.26+. On Unix, use `~/.local/bin` if it’s on your PATH and the `asx` name is free.
+To build from a checkout instead, you need Go 1.26.12, the version in `go.mod`. On Unix, use `~/.local/bin` if it’s on your PATH and the `asx` name is free.
 
 ```sh
 mkdir -p "$HOME/.local/bin"
@@ -47,7 +47,7 @@ Run `asx add <name>` and choose a profile type when prompted. The name is up to 
 | `sso` | AWS CLI v2 guides you through IAM Identity Center sign-in and account and role selection. |
 | `floci` | Choose a region for `http://localhost.floci.io:4566`. ASX supplies dummy credentials. |
 | `localstack` | Choose a region for `http://localhost:4566`. ASX supplies dummy credentials. |
-| `custom` | Enter and approve an HTTP(S) endpoint, then choose a region. ASX supplies dummy credentials. |
+| `custom` | Enter an HTTP(S) endpoint, then choose a region. ASX supplies dummy credentials. Run `asx trust <name>` before switching to that endpoint. |
 
 For example, run `asx add work`, choose `aws`, and answer each prompt in your terminal. Run `asx check work` to verify the profile without switching, or `asx use work` to verify and switch.
 
@@ -59,8 +59,10 @@ For example, run `asx add work`, choose `aws`, and answer each prompt in your te
 | `asx work` or `asx use work` | Switch to a profile in this terminal. Use `asx use` for names such as `list` that match commands. |
 | `asx list` / `asx status` | List profiles or inspect the active profile and environment overrides. |
 | `asx default floci` / `asx reset` | Save a startup profile for new terminals or switch this terminal back to it. |
+| `asx check work` | Verify a profile without switching. |
 | `asx login work` | Renew an SSO session with AWS CLI v2. |
 | `asx prompt on` / `asx color work blue` | Show the active profile in your prompt and assign a color. |
+| `asx label work prod` / `asx project work` | Set the prompt label, or suggest a profile for this directory. |
 | `asx help` / `asx <command> --help` | See all commands and options. |
 
 ## Protect an AWS profile
@@ -79,4 +81,4 @@ Replace the example ID with your AWS account ID. ASX asks for confirmation befor
 - **Remove ASX.** Run `asx remove` with the same `--shell` and `--rc` options used during setup, if any. Restart the shell and delete the binary. Your AWS profiles are preserved.
 - **Roll back a Floci migration.** Compare the timestamped `.asx-*.bak` files with your current shell and AWS files before restoring them. Remove only the new Floci profile sections from files created during migration. The backups may contain credentials.
 
-[Interactive demo](docs/index.html) · [Development and release guide](docs/release.md) · [MIT license](LICENSE)
+[Install and demo](https://noobyco.github.io/asx/) · [Development and release](docs/release.md) · [MIT license](LICENSE)
