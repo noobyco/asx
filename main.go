@@ -100,7 +100,7 @@ sessions with asx login <profile>. Protection applies only to ASX switches.`,
 		return errors.New("invalid shell request")
 	}).Hidden = true
 	add("__prompt [shell]", "Prompt label", 0, 1, func(s []string) error { a.prompt(s); return nil }).Hidden = true
-	add("list", "List profiles and markers", 0, 0, func([]string) error { a.list(); return nil })
+	add("list", "List profiles and markers", 0, 0, func([]string) error { return a.list() })
 	add("status", "Show selection, overrides and last verification", 0, 0, func([]string) error { a.status(); return nil })
 	add("default [profile]", "Show or save the startup profile", 0, 1, func(s []string) error {
 		if len(s) == 0 {
