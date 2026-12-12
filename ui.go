@@ -63,7 +63,7 @@ func (a *app) state(p profile) string {
 	return strings.Join(labels, " ")
 }
 
-func (a *app) list() {
+func (a *app) list() error {
 	w := tabwriter.NewWriter(os.Stdout, 0, 4, 3, ' ', 0)
 	fmt.Fprintln(w, "PROFILE\tDESTINATION\tREGION\tCOLOR\tSTATE")
 	for _, name := range a.names() {
@@ -74,10 +74,13 @@ func (a *app) list() {
 		}
 		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", name, p.destination(), p.regionText(), c, a.state(p))
 	}
-	w.Flush()
+	if err := w.Flush(); err != nil {
+		return err
+	}
 	if len(a.profiles) == 0 {
 		fmt.Println("No profiles. Run asx init or asx add <name>.")
 	}
+	return nil
 }
 
 func (a *app) activeLabel() string {

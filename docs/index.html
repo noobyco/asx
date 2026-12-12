@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ASX · AWS Switch Exchange</title>
 <style>
-:root{color-scheme:light;--ink:#142e2b;--green:#096c59;--line:#cdd7cf;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+:root{color-scheme:dark;--ink:#e7f4ef;--green:#8bf4c1;--line:#2b433d;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:1120px;padding:0 5%;background:#f8f8f1;color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+body{margin:0 auto;max-width:1120px;padding:0 5%;background:#0b1513;color:var(--ink);font:17px/1.6 system-ui,sans-serif}
 header,footer,nav,.bar,.actions{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap}
 header,footer{justify-content:space-between;padding:1.5rem 0;border-bottom:1px solid var(--line)}
 a{color:var(--green);font-weight:600;text-underline-offset:4px}
@@ -40,22 +40,71 @@ pre{font-size:.9rem;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
 #selection[data-name=work]{color:#abd7ff}
 form{margin:1rem 0}
 form label{display:block;margin-bottom:.4rem}
-code{font-size:.91em;background:#e5eee5;padding:.1rem .25rem;border-radius:3px;overflow-wrap:anywhere}
+code{font-size:.91em;background:#213831;padding:.1rem .25rem;border-radius:3px;overflow-wrap:anywhere}
 dt{font-family:var(--mono);font-weight:bold;color:var(--green);margin-top:1.25rem}
 dd{margin:0}
 footer{font-size:.85rem;border:none}
 @media(max-width:850px){.demo-layout{grid-template-columns:1fr;gap:1rem}section,#demo{padding:2.5rem 0}header,nav{gap:.75rem}}
+.hero{padding:clamp(2.5rem,7vw,6rem) 0;display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(1.5rem,5vw,4.5rem);align-items:center}
+.hero h1{font-size:clamp(2.8rem,6.6vw,5.55rem);max-width:12ch;text-wrap:initial}
+.hero h1 span{color:var(--green)}
+.hero p,.muted,dd{color:#b4c8bf}
+.install-card{background:linear-gradient(155deg,#182d27,#101e1b);border:1px solid #34564a;border-radius:16px;min-width:0;box-shadow:0 16px 70px #55d8a014}
+.install-card h2{font-size:1.65rem;letter-spacing:-.03em;margin:0}
+.install-card .bar,.install-card .screen{padding:1rem 1.25rem}
+.platforms{display:flex;gap:.45rem;flex-wrap:wrap}
+.platforms button{font-size:.82rem}
+.code-box{position:relative;background:#081410;border:1px solid var(--line);border-radius:8px;margin-top:1rem}
+.code-box pre{padding:.8rem 1rem;margin:0;overflow:auto;white-space:pre;tab-size:2;color:#d3f3e2}
+.code-box code{background:none;padding:0;font-size:inherit}
+.copy-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:.42rem .7rem}
+.copy-row small{color:#adcbbd;letter-spacing:0}
+#copy{padding:.38rem .68rem}
+#copy-status{min-height:1.55em;margin:.35rem 0;font-size:.8rem;color:var(--green)}
+.install-card p{font-size:.87rem;margin:.65rem 0}
+.install-card .after{border-top:1px solid var(--line);padding-top:.75rem;margin-bottom:0}
+.console{border:1px solid #39524c}
+a[href="#demo"]{display:inline-block}
+#commands dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.85rem}
+#commands dl div{padding:.85rem 1rem;border:1px solid var(--line);border-radius:10px}
+#commands dt{margin:0 0 .4rem}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.hero h1{max-width:15ch}}
 </style>
 </head>
 <body>
-<header><b><span>⇄</span> ASX</b><nav><a href="#demo">Demo</a><a href="#install">Install</a><a href="#commands">Commands</a><a href="#safety">Safety</a></nav></header>
+<header><b><span>⇄</span> ASX</b><nav><a href="#install">Install</a><a href="#demo">Demo</a><a href="#commands">Commands</a><a href="#safety">Safety</a></nav></header>
 <main>
-<section id="demo" class="demo-layout">
+<section class="hero" id="install">
 <div>
 <small>AWS SWITCH EXCHANGE</small>
-<h1>Know where your next command goes.</h1>
-<p>Give each terminal its own AWS CLI profile. Keep Floci in one tab and your work account in another.</p>
-<p><a href="#install">Set up your shell ↓</a></p>
+<h1>One shell. <span>One AWS profile.</span></h1>
+<p>Switch between AWS accounts and local emulators without leaving your terminal. Keep Floci in one tab and your work account in another.</p>
+<p><a href="#demo">Try switching profiles ↓</a></p>
+</div>
+<div class="install-card">
+<div class="bar"><h2>Install ASX</h2><span>From source</span></div>
+<div class="screen">
+<div class="platforms" role="group" aria-label="Operating system">
+<button type="button" data-platform="macos" aria-pressed="true">macOS</button>
+<button type="button" data-platform="linux" aria-pressed="false">Linux</button>
+<button type="button" data-platform="windows" aria-pressed="false">Windows</button>
+</div>
+<p id="requirements">Run from your ASX checkout. Requires Go 1.26+ and the AWS CLI. Use AWS CLI v2 for SSO.</p>
+<div class="code-box">
+<div class="copy-row"><small id="shell-language">Terminal</small><button type="button" id="copy">Copy commands</button></div>
+<pre tabindex="0" aria-label="Installation commands"><code id="install-command">go build -o ./asx . &amp;&amp;
+  ./asx init</code></pre>
+</div>
+<div id="copy-status" role="status"></div>
+<p class="after">Keep the binary at its build path. After setup, open a new shell and run <code>asx status</code>.</p>
+<p><a href="https://github.com/noobyco/asx">ASX source on GitHub ↗</a></p>
+</div>
+</div>
+</section>
+<section id="demo" class="demo-layout">
+<div>
+<h2>Try a profile switch</h2>
+<p class="muted">Pick a profile in the simulated terminal. A protected production profile asks you to confirm before it switches.</p>
 </div>
 <div class="console">
 <div class="bar"><span>● Interactive demo</span> Simulated session</div>
@@ -74,31 +123,19 @@ Endpoint reachable</pre>
 </div>
 </div>
 </section>
-<section id="install">
-<small>01 / FIRST RUN</small>
-<h2>Set up your shell</h2>
-<p>Build from the checkout with Go 1.26 or newer. Install a recent AWS CLI. Use v2 if you sign in through AWS IAM Identity Center.</p>
-<pre>go build -o asx .
-./asx list
-./asx init</pre>
-<p>Keep the binary at a stable path. Choose a profile, color and startup preference. Review the hook before you install it, then open a fresh Bash, Zsh, Fish or PowerShell session.</p>
-<p>Already exporting Floci credentials globally in Bash? Start Floci and review <code>./asx migrate</code> before setup. It stages a local profile and tests S3, EC2 and STS before removing the four approved exports.</p>
-</section>
 <section id="commands">
-<small>02 / QUICK REFERENCE</small>
 <h2>Switch in one terminal</h2>
 <dl>
-<dt>asx</dt><dd>Use the arrow keys and Enter to choose. Escape keeps your current profile.</dd>
-<dt>asx use work</dt><dd>Check and select work. Use the short form <code>asx work</code> for names that don’t match commands.</dd>
-<dt>asx default floci</dt><dd>Save a preference for new interactive shells. Run <code>asx reset</code> to apply it here.</dd>
-<dt>asx add sandbox</dt><dd>Choose Floci, LocalStack, a trusted custom emulator, AWS or SSO.</dd>
-<dt>asx status</dt><dd>Inspect overrides and verification. Use <code>asx check work</code> for a fresh read-only check.</dd>
-<dt>asx prompt on</dt><dd>Show a label. Set a color with <code>asx color work blue</code>. Set NO_COLOR for plain text.</dd>
-<dt>asx project work</dt><dd>Suggest work in this directory. You decide when to switch.</dd>
+<div><dt>asx</dt><dd>Use the arrow keys and Enter to choose. Escape keeps your current profile.</dd></div>
+<div><dt>asx use work</dt><dd>Check and select work. Use the short form <code>asx work</code> for names that don’t match commands.</dd></div>
+<div><dt>asx default floci</dt><dd>Save a preference for new interactive shells. Run <code>asx reset</code> to apply it here.</dd></div>
+<div><dt>asx add sandbox</dt><dd>Choose Floci, LocalStack, a trusted custom emulator, AWS or SSO.</dd></div>
+<div><dt>asx status</dt><dd>Inspect overrides and verification. Use <code>asx check work</code> for a fresh read-only check.</dd></div>
+<div><dt>asx prompt on</dt><dd>Show a label. Set a color with <code>asx color work blue</code>. Set NO_COLOR for plain text.</dd></div>
+<div><dt>asx project work</dt><dd>Suggest work in this directory. You decide when to switch.</dd></div>
 </dl>
 </section>
 <section id="safety">
-<small>03 / ACCOUNT CHECKS</small>
 <h2>Confirm production switches</h2>
 <pre>asx protect production on
 asx expect production 123456789012
@@ -111,6 +148,46 @@ asx color production red</pre>
 </main>
 <footer>ASX · MIT license <a href="#demo">Back to demo ↑</a></footer>
 <script>
+const unixCommands = 'go build -o ./asx . &&\n  ./asx init'
+const installOptions = {
+  macos: { shell: 'Terminal', commands: unixCommands },
+  linux: { shell: 'Terminal', commands: unixCommands },
+  windows: { shell: 'PowerShell 7', commands: String.raw`go build -o asx.exe . &&
+  .\asx.exe init --shell pwsh --rc "$PROFILE"` }
+}
+const platformButtons = document.querySelectorAll('[data-platform]')
+const installCommand = document.querySelector('#install-command')
+const shellLanguage = document.querySelector('#shell-language')
+const copyStatus = document.querySelector('#copy-status')
+function selectPlatform(platform) {
+  const option = installOptions[platform]
+  installCommand.textContent = option.commands
+  shellLanguage.textContent = option.shell
+  copyStatus.textContent = ''
+  for (const button of platformButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.platform === platform))
+  }
+}
+for (const button of platformButtons) {
+  button.addEventListener('click', () => selectPlatform(button.dataset.platform))
+}
+const device = navigator.userAgentData?.platform || navigator.platform
+if (/win/i.test(device)) selectPlatform('windows')
+else if (/linux/i.test(device)) selectPlatform('linux')
+document.querySelector('#copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(installCommand.textContent)
+    copyStatus.textContent = 'Copied to clipboard.'
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(installCommand)
+    const selection = window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    copyStatus.textContent = 'Commands selected. Copy them with your keyboard.'
+  }
+})
+
 const choices = document.querySelectorAll('#choices button')
 const form = document.querySelector('form')
 const input = document.querySelector('#confirm')

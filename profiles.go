@@ -193,17 +193,68 @@ func (v cliVersion) String() string {
 	return fmt.Sprintf("%d.%d.%d", v.major, v.minor, v.patch)
 }
 
-func awsCommand(ctx context.Context, args ...string) *exec.Cmd {
-	cmd := exec.CommandContext(ctx, "aws", args...)
+var awsSubcommands = map[string]bool{
+	"--version": true,
+	"configure": true,
+	"ec2":       true,
+	"s3api":     true,
+	"sso":       true,
+	"sts":       true,
+}
+
+var awsFlags = map[string]bool{
+	"--cli-connect-timeout": true,
+	"--cli-read-timeout":    true,
+	"--endpoint-url":        true,
+	"--output":              true,
+	"--profile":             true,
+}
+
+func checkAWSArgs(args []string) error {
+	if len(args) == 0 || !awsSubcommands[args[0]] {
+		return errors.New("refusing unexpected AWS CLI command")
+	}
+	for i := 1; i < len(args); i++ {
+		arg := args[i]
+		if arg == "" || strings.ContainsAny(arg, "\x00\r\n") {
+			return errors.New("refusing malformed AWS CLI argument")
+		}
+		if !strings.HasPrefix(arg, "-") {
+			continue
+		}
+		if !awsFlags[arg] || i+1 >= len(args) {
+			return errors.New("refusing unexpected AWS CLI flag")
+		}
+		i++
+		value := args[i]
+		if value == "" || strings.HasPrefix(value, "-") || strings.ContainsAny(value, "\x00\r\n") {
+			return errors.New("refusing malformed AWS CLI argument")
+		}
+		if arg == "--profile" && !validName.MatchString(value) {
+			return errors.New("refusing invalid AWS profile name")
+		}
+	}
+	return nil
+}
+
+func awsCommand(ctx context.Context, args ...string) (*exec.Cmd, error) {
+	if err := checkAWSArgs(args); err != nil {
+		return nil, err
+	}
+	cmd := exec.CommandContext(ctx, "aws", args...) // #nosec G204 -- executable is fixed; arguments are checked above
 	cmd.Env = append(os.Environ(), "AWS_PAGER=", "AWS_CLI_AUTO_PROMPT=off")
 	cmd.WaitDelay = time.Second
-	return cmd
+	return cmd, nil
 }
 
 func awsOutput(timeout time.Duration, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	out, err := awsCommand(ctx, args...).Output()
+	cmd, err := awsCommand(ctx, args...)
+	if err != nil {
+		return "", err
+	}
+	out, err := cmd.Output()
 	return strings.TrimSpace(string(out)), err
 }
 
@@ -220,7 +271,11 @@ func (a *app) discover(native bool) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
-	version, err := awsCommand(ctx, "--version").CombinedOutput()
+	cmd, err := awsCommand(ctx, "--version")
+	if err != nil {
+		return err
+	}
+	version, err := cmd.CombinedOutput()
 	match := versionPattern.FindSubmatch(version)
 	if err != nil || match == nil {
 		return nil
