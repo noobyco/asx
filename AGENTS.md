@@ -31,3 +31,9 @@ When a release is created, replace the generated commit list with notes a non-pr
 Write what a person can do and how they install it. Name the accounts, shells, and downloads in ordinary words. Leave out commit hashes, pull request numbers, and dependency bumps that do not change how someone uses ASX.
 
 Keep the same published tag and download files. Update the notes on the existing GitHub release. Do not move the tag or rebuild the archives just to change the wording.
+
+## Documentation
+
+When a change affects how someone installs or uses ASX, update the documentation in the same change. That includes the GitHub Pages homepage, the documentation page, `README.md`, and `docs/release.md`.
+
+The version menu on the website is shared by the homepage and the documentation page. Latest shows the newest install command and the newest guide. A published tag shows the install command and the guide for that tag. Add the tag's notes in `docs/site.js` when the release is cut, and leave older tags describing the release they belong to.
