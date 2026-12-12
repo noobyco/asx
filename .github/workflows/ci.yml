@@ -1,6 +1,7 @@
 name: Test and package
 on:
   push:
+    branches: [dev, main]
   pull_request:
   workflow_call:
 permissions:
