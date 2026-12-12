@@ -40,3 +40,4 @@ jobs:
           version: v2.20.6
           args: release --snapshot --clean
       - run: bash tests/release.sh
+      - run: bash tests/install.sh

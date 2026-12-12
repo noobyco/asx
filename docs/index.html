@@ -82,21 +82,20 @@ a[href="#demo"]{display:inline-block}
 <p><a href="#demo">Try switching profiles ↓</a></p>
 </div>
 <div class="install-card">
-<div class="bar"><h2>Install ASX</h2><span>From source</span></div>
+<div class="bar"><h2>Install ASX</h2><span>Release</span></div>
 <div class="screen">
 <div class="platforms" role="group" aria-label="Operating system">
 <button type="button" data-platform="macos" aria-pressed="true">macOS</button>
 <button type="button" data-platform="linux" aria-pressed="false">Linux</button>
 <button type="button" data-platform="windows" aria-pressed="false">Windows</button>
 </div>
-<p id="requirements">Run from your ASX checkout. Requires Go 1.26+ and the AWS CLI. Use AWS CLI v2 for SSO.</p>
+<p id="requirements">Installs the latest published release into ~/.local/bin. Requires the AWS CLI. Use AWS CLI v2 for SSO.</p>
 <div class="code-box">
-<div class="copy-row"><small id="shell-language">Terminal</small><button type="button" id="copy">Copy commands</button></div>
-<pre tabindex="0" aria-label="Installation commands"><code id="install-command">go build -o ./asx . &amp;&amp;
-  ./asx init</code></pre>
+<div class="copy-row"><small id="shell-language">Terminal</small><button type="button" id="copy">Copy command</button></div>
+<pre tabindex="0" aria-label="Installation command"><code id="install-command">curl -fsSL https://noobyco.github.io/asx/install.sh | bash</code></pre>
 </div>
 <div id="copy-status" role="status"></div>
-<p class="after">Keep the binary at its build path. After setup, open a new shell and run <code>asx status</code>.</p>
+<p class="after">Open a new terminal and run <code>asx init</code>. The binary stays at <code>~/.local/bin/asx</code>. To build from source instead, use the repository README.</p>
 <p><a href="https://github.com/noobyco/asx">ASX source on GitHub ↗</a></p>
 </div>
 </div>
@@ -148,21 +147,22 @@ asx color production red</pre>
 </main>
 <footer>ASX · MIT license <a href="#demo">Back to demo ↑</a></footer>
 <script>
-const unixCommands = 'go build -o ./asx . &&\n  ./asx init'
+const curlCommand = 'curl -fsSL https://noobyco.github.io/asx/install.sh | bash'
 const installOptions = {
-  macos: { shell: 'Terminal', commands: unixCommands },
-  linux: { shell: 'Terminal', commands: unixCommands },
-  windows: { shell: 'PowerShell 7', commands: String.raw`go build -o asx.exe . &&
-  .\asx.exe init --shell pwsh --rc "$PROFILE"` }
+  macos: { shell: 'Terminal', commands: curlCommand, requirements: 'Installs the latest published release into ~/.local/bin. Requires the AWS CLI. Use AWS CLI v2 for SSO.' },
+  linux: { shell: 'Terminal', commands: curlCommand, requirements: 'Installs the latest published release into ~/.local/bin. Requires the AWS CLI. Use AWS CLI v2 for SSO.' },
+  windows: { shell: 'PowerShell 7', commands: 'Download asx.exe from the latest GitHub release, put it on your PATH, then:\n.\\asx.exe init --shell pwsh --rc "$PROFILE"', requirements: 'Download the Windows zip from the latest release. Requires PowerShell 7 and the AWS CLI. Use AWS CLI v2 for SSO.' }
 }
 const platformButtons = document.querySelectorAll('[data-platform]')
 const installCommand = document.querySelector('#install-command')
 const shellLanguage = document.querySelector('#shell-language')
+const requirements = document.querySelector('#requirements')
 const copyStatus = document.querySelector('#copy-status')
 function selectPlatform(platform) {
   const option = installOptions[platform]
   installCommand.textContent = option.commands
   shellLanguage.textContent = option.shell
+  requirements.textContent = option.requirements
   copyStatus.textContent = ''
   for (const button of platformButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.platform === platform))
