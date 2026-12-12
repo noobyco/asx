@@ -152,7 +152,7 @@ const curlCommand = 'curl -fsSL https://noobyco.github.io/asx/install.sh | bash'
 const installOptions = {
   macos: { shell: 'Terminal', commands: curlCommand, requirements: 'Installs the latest published release into ~/.local/bin. Requires the AWS CLI. Use AWS CLI v2 for SSO.' },
   linux: { shell: 'Terminal', commands: curlCommand, requirements: 'Installs the latest published release into ~/.local/bin. Requires the AWS CLI. Use AWS CLI v2 for SSO.' },
-  windows: { shell: 'PowerShell 7', commands: 'Download asx.exe from https://github.com/noobyco/asx/releases/latest, put it on your PATH, then:\n.\\asx.exe init --shell pwsh --rc "$PROFILE"', requirements: 'Download the Windows zip from the latest release. Requires PowerShell 7 and the AWS CLI. Use AWS CLI v2 for SSO.' }
+  windows: { shell: 'PowerShell', commands: 'powershell -c "irm https://raw.githubusercontent.com/noobyco/asx/main/docs/install.ps1 | iex"', requirements: 'Installs the latest published release and adds it to your user PATH. Open PowerShell 7 and run asx init. Requires the AWS CLI. Use AWS CLI v2 for SSO.' }
 }
 const platformButtons = document.querySelectorAll('[data-platform]')
 const installCommand = document.querySelector('#install-command')

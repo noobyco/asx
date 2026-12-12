@@ -41,3 +41,4 @@ jobs:
           args: release --snapshot --clean
       - run: bash tests/release.sh
       - run: bash tests/install.sh
+      - run: pwsh -File tests/install.ps1

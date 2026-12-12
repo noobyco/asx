@@ -14,7 +14,13 @@ curl -fsSL https://noobyco.github.io/asx/install.sh | bash
 
 Open a new terminal and run `asx init`. The installer puts the binary at `~/.local/bin/asx` and adds that directory to your PATH when it is missing.
 
-On Windows, download `asx.exe` from the [latest release](https://github.com/noobyco/asx/releases/latest), put it on your PATH, then run `.\asx.exe init --shell pwsh --rc "$PROFILE"`.
+On Windows, paste this into PowerShell. It downloads the latest release, checks the file, and puts `asx.exe` on your user PATH:
+
+```powershell
+powershell -c "irm https://raw.githubusercontent.com/noobyco/asx/main/docs/install.ps1 | iex"
+```
+
+Open PowerShell 7 and run `asx init`. The installer works in Windows PowerShell. The prompt setup is written for PowerShell 7.
 
 To build from a checkout instead, you need Go 1.26.12, the version in `go.mod`. On Unix, use `~/.local/bin` if it’s on your PATH and the `asx` name is free.
 
