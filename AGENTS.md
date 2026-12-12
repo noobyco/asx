@@ -23,3 +23,11 @@ git checkout -b feature/install-command
 git push -u origin HEAD
 # open a pull request into dev
 ```
+
+## Release notes
+
+When a release is created, replace the generated commit list with notes a non-programmer can follow. Cover only what is in that release: the commits reachable from its tag, not later work on `dev` or `main`.
+
+Write what a person can do and how they install it. Name the accounts, shells, and downloads in ordinary words. Leave out commit hashes, pull request numbers, and dependency bumps that do not change how someone uses ASX.
+
+Keep the same published tag and download files. Update the notes on the existing GitHub release. Do not move the tag or rebuild the archives just to change the wording.
