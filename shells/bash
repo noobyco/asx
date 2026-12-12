@@ -1,0 +1,30 @@
+if [[ $- == *i* ]]; then
+  _asx_select() {
+    local result
+    result=$(@BIN@ __select "$@") || return $?
+    [[ -n $result ]] || return 0
+    [[ $result =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.@+-]*:[a-f0-9]{64}$ ]] || return 1
+    export AWS_PROFILE="${result%:*}" ASX_VERIFIED="${result##*:}"
+  }
+  function @NAME@ {
+    case "${1-}" in
+      use) if (( $# == 2 )); then _asx_select use "$2"; else @BIN@ "$@"; fi ;;
+      reset) if (( $# == 1 )); then _asx_select reset; else @BIN@ "$@"; fi ;;
+      @PASS@|-*) @BIN@ "$@" ;;
+      *) _asx_select use "$@" ;;
+    esac
+  }
+  _asx_prompt() {
+    local previous=$?
+    PS1=${PS1#"${_asx_prefix-}"}
+    _asx_prefix=$(@BIN@ __prompt bash) || _asx_prefix='[ASX unverified] '
+    PS1=$_asx_prefix$PS1
+    return "$previous"
+  }
+  if [[ " ${PROMPT_COMMAND[*]-} " != *" _asx_prompt "* ]]; then
+    PROMPT_COMMAND+=(_asx_prompt)
+  fi
+  if [[ -z ${AWS_PROFILE-} && -z ${AWS_DEFAULT_PROFILE-} ]]; then
+    _asx_select startup || :
+  fi
+fi

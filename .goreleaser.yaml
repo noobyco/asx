@@ -1,0 +1,57 @@
+version: 2
+project_name: asx
+release:
+  github:
+    owner: noobyco
+    name: asx
+  draft: true
+builds:
+  - binary: asx
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [README.md, LICENSE]
+checksum:
+  name_template: checksums.txt
+nfpms:
+  - formats: [deb, rpm]
+    maintainer: ASX contributors <noobyco@users.noreply.github.com>
+    description: Terminal profile switcher for the AWS CLI
+    homepage: https://github.com/noobyco/asx
+    license: MIT
+homebrew_casks:
+  - name: asx
+    repository:
+      owner: noobyco
+      name: homebrew-tap
+    description: Terminal profile switcher for the AWS CLI
+    homepage: https://github.com/noobyco/asx
+    license: MIT
+    skip_upload: true
+scoops:
+  - repository:
+      owner: noobyco
+      name: scoop-bucket
+    homepage: https://github.com/noobyco/asx
+    description: Terminal profile switcher for the AWS CLI
+    license: MIT
+    skip_upload: true
+aurs:
+  - name: asx-bin
+    description: Terminal profile switcher for the AWS CLI
+    homepage: https://github.com/noobyco/asx
+    license: MIT
+    git_url: ssh://aur@aur.archlinux.org/asx-bin.git
+    provides: [asx]
+    conflicts: [asx]
+    package: |-
+      install -Dm755 ./asx "$pkgdir/usr/bin/asx"
+      install -Dm644 ./LICENSE "$pkgdir/usr/share/licenses/asx-bin/LICENSE"
+    skip_upload: true

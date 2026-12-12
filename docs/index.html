@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASX · AWS Switch Exchange</title>
+<style>
+:root{color-scheme:light;--ink:#142e2b;--green:#096c59;--line:#cdd7cf;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1120px;padding:0 5%;background:#f8f8f1;color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+header,footer,nav,.bar,.actions{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:1.5rem 0;border-bottom:1px solid var(--line)}
+a{color:var(--green);font-weight:600;text-underline-offset:4px}
+nav a{text-decoration:none;font-size:.9rem}
+a:hover{text-decoration:underline}
+b,code,pre,button,.bar,small,input{font-family:var(--mono)}
+b{font-size:1.4rem;letter-spacing:-.06em}
+b span{color:var(--green)}
+h1,h2{letter-spacing:-.052em;line-height:1.03;margin:.8rem 0}
+h1{font-size:clamp(2.65rem,5vw,4rem);text-wrap:balance;max-width:16ch}
+h2{font-size:clamp(2rem,4vw,3rem)}
+p{max-width:66ch}
+small{font-size:.78rem;letter-spacing:.1em;color:var(--green);font-weight:bold}
+section{padding:3.5rem 0;border-bottom:1px solid var(--line)}
+#demo{padding-top:4.5rem}
+.demo-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+.console{background:#102a28;color:#e1f4e9;border-radius:12px;box-shadow:0 16px 32px #0a302018;min-width:0}
+.bar{border-bottom:1px solid #39524c;font-size:.8rem;padding:1rem 1.25rem;justify-content:space-between;color:#abc5bb}
+.bar span{color:#9aeeb6}
+.screen{padding:1.25rem}
+.actions{gap:.5rem}
+button,input{font-size:.88rem;border:1px solid #54736e;color:inherit;background:none;border-radius:6px;padding:.6rem;max-width:100%}
+button{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#cbf9a6;border-color:#cbf9a6;color:#102a28}
+:focus-visible{outline:3px solid #efad4c;outline-offset:3px}
+pre{font-size:.9rem;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
+#output{min-height:7em}
+#selection{color:#9aeeb6;font:1rem var(--mono)}
+#selection[data-name=production]{color:#ffac91}
+#selection[data-name=work]{color:#abd7ff}
+form{margin:1rem 0}
+form label{display:block;margin-bottom:.4rem}
+code{font-size:.91em;background:#e5eee5;padding:.1rem .25rem;border-radius:3px;overflow-wrap:anywhere}
+dt{font-family:var(--mono);font-weight:bold;color:var(--green);margin-top:1.25rem}
+dd{margin:0}
+footer{font-size:.85rem;border:none}
+@media(max-width:850px){.demo-layout{grid-template-columns:1fr;gap:1rem}section,#demo{padding:2.5rem 0}header,nav{gap:.75rem}}
+</style>
+</head>
+<body>
+<header><b><span>⇄</span> ASX</b><nav><a href="#demo">Demo</a><a href="#install">Install</a><a href="#commands">Commands</a><a href="#safety">Safety</a></nav></header>
+<main>
+<section id="demo" class="demo-layout">
+<div>
+<small>AWS SWITCH EXCHANGE</small>
+<h1>Know where your next command goes.</h1>
+<p>Give each terminal its own AWS CLI profile. Keep Floci in one tab and your work account in another.</p>
+<p><a href="#install">Set up your shell ↓</a></p>
+</div>
+<div class="console">
+<div class="bar"><span>● Interactive demo</span> Simulated session</div>
+<div class="screen">
+<p>Choose a profile</p>
+<div class="actions" id="choices">
+<button aria-pressed="true">floci</button><button aria-pressed="false">work</button><button aria-pressed="false">production</button>
+</div>
+<form hidden><label for="confirm">Type production to confirm</label><input id="confirm" autocomplete="off" size="12"> <button>Switch</button> <button type="button" id="cancel">Cancel</button></form>
+<div aria-live="polite">
+<pre id="output">$ asx reset
+floci → Local Floci · us-east-1
+Endpoint reachable</pre>
+<span id="selection">[LOCAL floci] $ ▌</span>
+</div>
+</div>
+</div>
+</section>
+<section id="install">
+<small>01 / FIRST RUN</small>
+<h2>Set up your shell</h2>
+<p>Build from the checkout with Go 1.26 or newer. Install a recent AWS CLI. Use v2 if you sign in through AWS IAM Identity Center.</p>
+<pre>go build -o asx .
+./asx list
+./asx init</pre>
+<p>Keep the binary at a stable path. Choose a profile, color and startup preference. Review the hook before you install it, then open a fresh Bash, Zsh, Fish or PowerShell session.</p>
+<p>Already exporting Floci credentials globally in Bash? Start Floci and review <code>./asx migrate</code> before setup. It stages a local profile and tests S3, EC2 and STS before removing the four approved exports.</p>
+</section>
+<section id="commands">
+<small>02 / QUICK REFERENCE</small>
+<h2>Switch in one terminal</h2>
+<dl>
+<dt>asx</dt><dd>Use the arrow keys and Enter to choose. Escape keeps your current profile.</dd>
+<dt>asx use work</dt><dd>Check and select work. Use the short form <code>asx work</code> for names that don’t match commands.</dd>
+<dt>asx default floci</dt><dd>Save a preference for new interactive shells. Run <code>asx reset</code> to apply it here.</dd>
+<dt>asx add sandbox</dt><dd>Choose Floci, LocalStack, a trusted custom emulator, AWS or SSO.</dd>
+<dt>asx status</dt><dd>Inspect overrides and verification. Use <code>asx check work</code> for a fresh read-only check.</dd>
+<dt>asx prompt on</dt><dd>Show a label. Set a color with <code>asx color work blue</code>. Set NO_COLOR for plain text.</dd>
+<dt>asx project work</dt><dd>Suggest work in this directory. You decide when to switch.</dd>
+</dl>
+</section>
+<section id="safety">
+<small>03 / ACCOUNT CHECKS</small>
+<h2>Confirm production switches</h2>
+<pre>asx protect production on
+asx expect production 123456789012
+asx color production red</pre>
+<p>Use your own account ID. ASX checks STS before applying a switch. If the session expires, sign in again with <code>asx login production</code> for SSO. If the emulator is offline or a global override conflicts, the prior selection stays active.</p>
+<p>The prompt reports the shell selection. Explicit AWS command flags can change the destination. IAM controls access.</p>
+<h3>Removal and rollback</h3>
+<p>Run <code>asx remove --shell bash</code> with your chosen shell and startup path, restart the shell and remove the executable. AWS profiles stay in place. For migration rollback, privately compare the timestamped backups with your current files before restoring them.</p>
+</section>
+</main>
+<footer>ASX · MIT license <a href="#demo">Back to demo ↑</a></footer>
+<script>
+const choices = document.querySelectorAll('#choices button')
+const form = document.querySelector('form')
+const input = document.querySelector('#confirm')
+const output = document.querySelector('#output')
+const selection = document.querySelector('#selection')
+const profiles = {
+  floci: ['LOCAL', 'Local Floci · us-east-1', 'Endpoint reachable'],
+  work: ['AWS', 'AWS · ap-south-1', 'Account 123456789012 · Dev'],
+  production: ['PROD', 'AWS · us-east-1', 'Account 234567890123 · Admin']
+}
+function activate(name) {
+  const [label, region, check] = profiles[name]
+  output.textContent = '$ asx ' + name + '\n' + name + ' → ' + region + '\n' + check
+  selection.textContent = '[' + label + ' ' + name + '] $ ▌'
+  selection.dataset.name = name
+  for (const button of choices) button.setAttribute('aria-pressed', String(button.textContent === name))
+}
+for (const button of choices) button.onclick = () => {
+  input.value = ''
+  form.hidden = button.textContent !== 'production'
+  if (form.hidden) return activate(button.textContent)
+  output.textContent = '$ asx production\nProtected profile. Confirmation required.'
+  input.focus()
+}
+function finish(approved) {
+  form.hidden = true
+  if (approved) activate('production')
+  else output.textContent = 'Switch cancelled. Selection unchanged.'
+  choices[2].focus()
+}
+form.onsubmit = event => { event.preventDefault(); finish(input.value === 'production') }
+input.onkeydown = event => { if (event.key === 'Escape') finish(false) }
+document.querySelector('#cancel').onclick = () => finish(false)
+</script>
+</body>
+</html>

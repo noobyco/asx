@@ -1,0 +1,46 @@
+if status is-interactive
+    function _asx_select
+        set -l result (@BIN@ __select $argv)
+        or return $status
+        test -n "$result"; or return 0
+        string match -rq '^[a-zA-Z0-9_][a-zA-Z0-9_.@+-]*:[a-f0-9]{64}$' -- "$result"; or return 1
+        set -l parts (string split : -- "$result")
+        set -gx AWS_PROFILE $parts[1]
+        set -gx ASX_VERIFIED $parts[2]
+    end
+    function @NAME@
+        switch "$argv[1]"
+            case use
+                if test (count $argv) -eq 2
+                    _asx_select use "$argv[2]"
+                else
+                    @BIN@ $argv
+                end
+            case reset
+                if test (count $argv) -eq 1
+                    _asx_select reset
+                else
+                    @BIN@ $argv
+                end
+            case @PASS@ '-*'
+                @BIN@ $argv
+            case '*'
+                _asx_select use $argv
+        end
+    end
+    if not functions -q _asx_previous_prompt
+        functions -c fish_prompt _asx_previous_prompt
+        function returnStatusForAsx
+            return $argv[1]
+        end
+        function fish_prompt
+            set -l previous $status
+            printf %s (@BIN@ __prompt fish)
+            returnStatusForAsx $previous
+            _asx_previous_prompt
+        end
+    end
+    if test -z "$AWS_PROFILE"; and test -z "$AWS_DEFAULT_PROFILE"
+        _asx_select startup
+    end
+end

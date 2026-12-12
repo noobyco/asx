@@ -1,0 +1,42 @@
+name: Test and package
+on:
+  push:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install test shells and CLI v1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsh fish
+          python3 -m venv /tmp/asx-tests
+          /tmp/asx-tests/bin/pip install pexpect 'awscli<2'
+          command -v pwsh
+          aws --version | grep 'aws-cli/2'
+      - name: Check code and shell sessions
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race ./...
+          go build .
+          python3 tests/integration.py ./asx
+          /tmp/asx-tests/bin/python tests/terminal.py ./asx
+      - name: Exercise both native CLIs against loopback
+        run: |
+          python3 tests/local.py ./asx
+          PATH=/tmp/asx-tests/bin:$PATH python tests/local.py ./asx
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: v2.20.6
+          args: release --snapshot --clean
+      - run: bash tests/release.sh

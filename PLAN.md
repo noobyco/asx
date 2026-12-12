@@ -2,7 +2,7 @@
 
 **A visual profile switcher for the AWS CLI**
 
-Planning only. Implementation awaits explicit approval. The commands below describe the proposed interface.
+Implementation is on the local `dev` branch. See [README.md](README.md) for current commands and [release instructions](docs/release.md) for publication steps. The original design follows.
 
 ASX keeps the active AWS profile and destination visible in the terminal. A developer can run Floci locally in one tab, use a company AWS account in another, and keep using familiar commands such as `aws s3 ls` in both.
 
@@ -128,25 +128,29 @@ Store only preferences such as the startup profile, colors, display labels, prot
 
 ### v0.1 — Usable locally
 
-- [ ] Verify that interactive setup introduces both ASX and AWS CLI by their full names.
-- [ ] Support AWS CLI v1 and v2 discovery, selection, list, status, add, help and reset.
-- [ ] Add Bash and Zsh integration, per-terminal switching, persistent defaults and colors.
-- [ ] Add the picker, Floci and LocalStack presets, custom endpoints, conflict detection and offline handling.
-- [ ] Verify identity for AWS switches and test the first machine's migration with rollback.
+- [x] Verify that interactive setup introduces both ASX and AWS CLI by their full names.
+- [x] Support AWS CLI v1 and v2 discovery, selection, list, status, add, help and reset.
+- [x] Add Bash and Zsh integration, per-terminal switching, persistent defaults and colors.
+- [x] Add the picker, Floci and LocalStack presets, custom endpoints, conflict detection and offline handling.
+- [x] Verify STS identity handling with a stub and test migration with rollback in isolated homes.
+- [ ] Complete an approved live identity check and first-machine migration with Floci running.
 
 ### v0.2 — Daily use
 
-- [ ] Add optional colored prompt integration, protected account confirmation and expected account checks.
-- [ ] Add trusted project suggestions and Fish and PowerShell integration.
-- [ ] Test accessibility, startup behavior, cancellation and recovery from expired sessions.
+- [x] Add optional colored prompt integration, protected account confirmation and expected account checks.
+- [x] Add trusted project suggestions and Fish and PowerShell integration.
+- [x] Test accessibility, startup behavior, cancellation and recovery from expired sessions.
 
 ### v1.0 — Public release
 
-- [ ] Complete AWS IAM Identity Center (SSO) workflows for supported CLI versions.
+- [x] Implement AWS IAM Identity Center (SSO) configuration and login through CLI v2.
+- [ ] Verify a live SSO session with an authorized account.
 - [ ] Publish source, installation and uninstall guides, examples, troubleshooting, a demo and a documentation website.
-- [ ] Build versioned Linux, macOS and Windows binaries with checksums for supported architectures. Start with GitHub Releases.
+- [x] Build versioned Linux, macOS and Windows snapshots with checksums for amd64 and arm64.
+- [ ] Publish reviewed binaries on GitHub Releases.
 - [ ] Add a Homebrew tap, Arch AUR package, Debian and RPM packages and a Scoop bucket. Offer Go installation from the published module.
-- [ ] Automate builds and release tests. Verify clean installs, upgrades and removal before announcing each channel.
+- [x] Automate builds, snapshot checks and Linux archive lifecycle tests.
+- [ ] Verify clean installs, upgrades and removal before announcing each channel.
 
 ## Acceptance tests
 

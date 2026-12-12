@@ -1,0 +1,29 @@
+if [[ -o interactive ]]; then
+  _asx_select() {
+    local result
+    result=$(@BIN@ __select "$@") || return $?
+    [[ -n $result ]] || return 0
+    local selected=${result%:*} stamp=${result##*:}
+    [[ $result == "$selected:$stamp" && $selected == [a-zA-Z0-9_]* && $selected != *[^a-zA-Z0-9_.@+-]* ]] || return 1
+    [[ ${#stamp} == 64 && $stamp != *[^a-f0-9]* ]] || return 1
+    export AWS_PROFILE="${result%:*}" ASX_VERIFIED="${result##*:}"
+  }
+  function @NAME@ {
+    case "${1-}" in
+      use) if (( $# == 2 )); then _asx_select use "$2"; else @BIN@ "$@"; fi ;;
+      reset) if (( $# == 1 )); then _asx_select reset; else @BIN@ "$@"; fi ;;
+      @PASS@|-*) @BIN@ "$@" ;;
+      *) _asx_select use "$@" ;;
+    esac
+  }
+  _asx_prompt() {
+    PROMPT=${PROMPT#"${_asx_prefix-}"}
+    _asx_prefix=$(@BIN@ __prompt zsh) || _asx_prefix='[ASX unverified] '
+    PROMPT=$_asx_prefix$PROMPT
+  }
+  typeset -ga precmd_functions
+  (( ${precmd_functions[(Ie)_asx_prompt]} )) || precmd_functions+=(_asx_prompt)
+  if [[ -z ${AWS_PROFILE-} && -z ${AWS_DEFAULT_PROFILE-} ]]; then
+    _asx_select startup || :
+  fi
+fi

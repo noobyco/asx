@@ -1,0 +1,26 @@
+if (![Console]::IsInputRedirected -and [Environment]::UserInteractive -and !([Environment]::GetCommandLineArgs() -match '^-(NonInteractive|NonI|File|f|Command|c|EncodedCommand)$')) {
+    function global:Invoke-AsxSelection {
+        $result = & @BIN@ __select @args
+        if ($LASTEXITCODE -ne 0 -or !$result) { return }
+        if ($result -cmatch '^([a-zA-Z0-9_][a-zA-Z0-9_.@+-]*):([a-f0-9]{64})$') {
+            $env:AWS_PROFILE = $Matches[1]
+            $env:ASX_VERIFIED = $Matches[2]
+        }
+    }
+    function global:@NAME@ {
+        if ($args[0] -ceq 'use' -and $args.Count -eq 2) { Invoke-AsxSelection use $args[1] }
+        elseif ($args[0] -ceq 'reset' -and $args.Count -eq 1) { Invoke-AsxSelection reset }
+        elseif ($args[0] -cmatch '^(@PASS@|use|reset)$|^-') { & @BIN@ @args }
+        else { Invoke-AsxSelection use @args }
+    }
+    if (!$global:AsxPreviousPrompt) {
+        $global:AsxPreviousPrompt = $function:prompt
+        function global:prompt {
+            $previous = $global:LASTEXITCODE
+            $prefix = & @BIN@ __prompt pwsh
+            $global:LASTEXITCODE = $previous
+            "$prefix$(& $global:AsxPreviousPrompt)"
+        }
+    }
+    if (!$env:AWS_PROFILE -and !$env:AWS_DEFAULT_PROFILE) { Invoke-AsxSelection startup }
+}
