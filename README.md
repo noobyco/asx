@@ -1,92 +1,72 @@
 # ASX — AWS Switch Exchange
 
-ASX gives each interactive terminal its own AWS CLI profile. Switch from Floci to a work account, check the account ID and role, then keep using ordinary `aws` commands.
+Switch between AWS accounts and local emulators from your terminal. Each shell can use a different profile, and your usual `aws` commands follow that shell’s selection.
 
-```console
-[LOCAL floci] $ asx work
-work → AWS · ap-south-1
-Account 123456789012 · assumed-role/Dev/session
-[AWS work] $ aws s3 ls
-[AWS work] $ asx reset
-floci → Local Floci http://localhost.floci.io:4566 · us-east-1
-[LOCAL floci] $
-```
+## Quick start
 
-[Try the interactive demo](docs/index.html) by opening the file in a browser. It uses fictional profiles and makes no network requests.
+You’ll need Go 1.26+ to build from source and a recent AWS CLI v1 or v2. ASX supports Bash, Zsh, Fish, and PowerShell 7. AWS IAM Identity Center (SSO) requires AWS CLI v2.
 
-## Install from this checkout
-
-Use Go 1.26 or later and a recent AWS CLI v1 or v2. AWS IAM Identity Center setup and login require v2. Supported shells are Bash, Zsh, Fish and PowerShell 7.
-
-```sh
-go build -o asx .
-./asx list
-./asx status
-```
-
-On Unix, check `type -a asx` before installing. Choose an unused path on your PATH, for example `~/.local/bin/asx`. The following command refuses to replace an existing file.
+From the repository checkout, build into a stable directory. On Unix, use `~/.local/bin` if it’s on your PATH and the `asx` name is free.
 
 ```sh
 mkdir -p "$HOME/.local/bin"
+go build -o ./asx .
 cp -n ./asx "$HOME/.local/bin/asx"
+asx init
 ```
 
-If that path is taken, install under a free name and run the new binary with `init --name asxctl`. On Windows, build with `go build -o asx.exe .`, put the executable in a stable directory, and run `.\asx.exe init --shell pwsh`. For redirected Documents folders pass `--rc "$PROFILE"`.
+On Windows, build with `go build -o asx.exe .` in the directory where you’ll keep the executable, then run `.\asx.exe init --shell pwsh --rc "$PROFILE"`.
 
-**Existing global Floci exports** should be migrated before setup. See [Migration and rollback](#migration-and-rollback).
+During setup, reuse an AWS profile or add one, choose a startup profile, and review the shell hook before installing it. If you already export Floci settings globally in Bash, run `asx migrate` with Floci running before setup.
 
-## First run
+Open a new interactive terminal after installing the hook.
 
-1. Run `asx init` from your interactive shell. Review the AWS CLI version, detected shell, profile list and environment overrides. Use `--shell bash|zsh|fish|pwsh` or `--rc PATH` to override detection.
-2. Reuse a profile or add one. The AWS and SSO options open the native AWS configuration wizard. The emulator presets write dedicated test credentials and a profile-specific endpoint. Custom HTTP(S) origins require explicit trust.
-3. Choose a startup profile with the arrow keys and Enter. Choose colors, protection, optional account IDs and the prompt indicator.
-4. Review the generated hook and removal command. Installation requires consent. Open a new interactive terminal after accepting. Run `asx status` to confirm the selection.
+```sh
+asx                 # Pick a profile with the arrow keys and Enter
+asx status          # Confirm the account or emulator selected here
+aws s3 ls
+```
 
-The hook stores an absolute binary path. Re-run setup after moving the executable. To manage your startup file yourself, inspect `asx shell bash` or the corresponding command for your shell. Use `asx init --rc PATH` with a regular file if your startup file is symlinked.
+## Add an AWS or local profile
 
-## Daily commands
+Run `asx add <name>` and choose a profile type when prompted. The name is up to you.
 
-| Command | Result |
+| Type | What setup asks for |
 | --- | --- |
-| `asx` | Pick with arrows or j/k, Enter to select, Escape or q to cancel |
-| `asx work` or `asx use list` | Switch in this terminal, including names reserved for commands |
-| `asx list` / `asx status` | Inspect profiles, independent markers, region, destination and verification |
-| `asx default` / `asx default floci` | Print or save the startup preference separately from AWS's native default |
-| `asx reset` | Check and switch to the saved profile |
-| `asx check work` | Run a read-only identity or endpoint check without switching |
-| `asx add NAME` | Add AWS, SSO, Floci, LocalStack or a custom emulator |
-| `asx login work` | Start a native v2 SSO login. Retry the switch after signing in |
-| `asx protect production on` | Require typing the profile name at switch, reset and startup |
-| `asx expect work 123456789012` | Reject a different STS account. Use `off` to clear |
-| `asx prompt on` / `asx label work DEV` | Show a selection indicator or set a short label. Both accept `off` |
-| `asx color work blue` / `asx color work '#FF9500'` | Set an ANSI name or 6-digit hex color |
-| `asx project work` | Trust this directory and suggest work here and below. Use `off` to forget it |
-| `asx trust NAME` | Confirm a changed emulator origin after inspecting it |
-| `asx help` | Show commands and troubleshooting |
+| `aws` | AWS CLI prompts for your access key ID, secret access key, default region, and output format. AWS CLI saves the credentials in its shared credentials file. |
+| `sso` | AWS CLI v2 guides you through IAM Identity Center sign-in and account and role selection. |
+| `floci` | Choose a region for `http://localhost.floci.io:4566`. ASX supplies dummy credentials. |
+| `localstack` | Choose a region for `http://localhost:4566`. ASX supplies dummy credentials. |
+| `custom` | Enter and approve an HTTP(S) endpoint, then choose a region. ASX supplies dummy credentials. |
 
-Use letters, digits, underscores, dots, plus, hyphen or @ in profile names and labels. Start with a letter, digit or underscore. Named colors are black, red, green, yellow, blue, magenta, cyan and white. Set `NO_COLOR` to keep plain labels. The prompt reads only local files. Project suggestions come exclusively from your preferences and never trigger a switch.
+For example, run `asx add work`, choose `aws`, and answer each prompt in your terminal. Run `asx check work` to verify the profile without switching, or `asx use work` to verify and switch.
 
-## What a switch checks
+## Everyday commands
 
-- ASX checks [shared AWS files](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html), including `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE`. AWS CLI v2 also supplies native profile names. The selected profile lives in `AWS_PROFILE` and the shell keeps a verification stamp in `ASX_VERIFIED`. Explicitly inherited selections take precedence over startup. Noninteractive shells skip the hook.
-- Global credentials, session, region, profile and [endpoint overrides](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-endpoints.html) can alter the effective destination. ASX blocks conflicting switches, including profiles with service-specific mappings, and reports setting names. Review the source of each export. ASX leaves your variables alone.
-- For AWS, ASX displays the destination and calls STS with the candidate profile. A failed check, account mismatch, missing profile or cancelled confirmation leaves the old selection in place. Verification records a successful check at selection time. Sessions can expire later.
-- Emulator profiles require dummy credentials and an HTTP(S) origin. ASX rejects additional identity sources, checks the CLI endpoint and probes it with a two-second timeout, without following redirects or retrying against AWS. An HTTP authentication error can still establish reachability. No emulator service operations run during routine switching.
-- Protection covers switches through ASX. IAM permissions, explicit flags, other SDKs and direct AWS commands remain independent. For example, `aws s3 ls --profile personal` leaves the shell selection intact. Only use trusted AWS config files, including any native credential helpers.
+| Command | What it does |
+| --- | --- |
+| `asx` | Open the picker. Escape cancels. |
+| `asx work` or `asx use work` | Switch to a profile in this terminal. Use `asx use` for names such as `list` that match commands. |
+| `asx list` / `asx status` | List profiles or inspect the active profile and environment overrides. |
+| `asx default floci` / `asx reset` | Save a startup profile for new terminals or switch this terminal back to it. |
+| `asx login work` | Renew an SSO session with AWS CLI v2. |
+| `asx prompt on` / `asx color work blue` | Show the active profile in your prompt and assign a color. |
+| `asx help` / `asx <command> --help` | See all commands and options. |
 
-Preferences live in `$XDG_CONFIG_HOME/asx/config.toml` or `~/.config/asx/config.toml`. ASX stores colors, labels, startup profile, protection, expected IDs, endpoint trust fingerprints and directory mappings. Credentials and SSO caches stay with AWS.
+## Protect an AWS profile
 
-## Migration and rollback
+```sh
+asx protect production on
+asx expect production 123456789012
+```
 
-`asx migrate` handles four simple exports dedicated to Floci in `~/.bashrc`. It recognizes the original `http://localhost.floci.io:4566` endpoint and `us-east-1` region. Start Floci first. Review the paths and confirm only if the two credential exports are also for Floci. The command refuses an existing floci profile. It stages new dummy credentials, verifies the endpoint and checks local S3, EC2 and STS. Only then does it back up existing files and remove the four exports. Start a fresh login session free of inherited overrides and run `asx init`.
+Replace the example ID with your AWS account ID. ASX asks for confirmation before activating protected profiles, including on startup or reset. When an identity or endpoint check fails, the current profile stays selected. Explicit AWS CLI flags such as `--profile` still apply to individual commands.
 
-Existing files changed by setup or migration receive private timestamped `.asx-*.bak` siblings. To roll back, close affected shells, compare changes privately and restore the corresponding backups of the startup file and both shared AWS files. For files created during migration, remove only the new floci sections. Preserve subsequent edits. Treat backups as sensitive.
+## Troubleshooting and removal
 
-## Troubleshooting and uninstall
+- **A switch is blocked.** Run `asx status` and review any reported AWS environment overrides. If the shell hook is missing, rerun `asx init` and open a new terminal.
+- **The emulator is offline.** Start it and retry `asx check <profile>`. Emulator checks use the configured endpoint and never fall back to AWS.
+- **Remove ASX.** Run `asx remove` with the same `--shell` and `--rc` options used during setup, if any. Restart the shell and delete the binary. Your AWS profiles are preserved.
+- **Roll back a Floci migration.** Compare the timestamped `.asx-*.bak` files with your current shell and AWS files before restoring them. Remove only the new Floci profile sections from files created during migration. The backups may contain credentials.
 
-- **Selection stays unchanged.** Use `type asx` or `Get-Command asx` to check that you have a function. A standalone binary cannot change its parent shell. Review `asx status` for conflicts.
-- **Expired credentials.** Run `asx login NAME` for [SSO](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html) or renew your credentials through AWS tooling. Retry `asx check NAME`.
-- **Endpoint offline.** Start your emulator and retry. Check the profile URL, local DNS and CLI version. Existing custom profiles must have dedicated dummy keys. Use a fresh name with `asx add` to avoid overwriting credentials.
-- **Uninstall.** Run `asx remove --shell bash` with the same shell and optional `--rc` used during setup. Restart the shell, then remove the installed executable. Delete the ASX preferences only if you want to discard them. AWS profiles are preserved.
-
-See [testing and release instructions](docs/release.md) and the [original plan](PLAN.md). This is a local development build. No public package channels have been announced.
+[Interactive demo](docs/index.html) · [Development and release guide](docs/release.md) · [MIT license](LICENSE)
