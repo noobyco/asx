@@ -37,6 +37,30 @@ class Terminal(unittest.TestCase):
         child.send("\r")
         child.expect("extra:[a-f0-9]{64}")
 
+    def test_color_picker_keeps_shell_output_clean(self):
+        self.env.pop("NO_COLOR")
+        child = self.spawn(
+            "bash", "-c", '"$1" __select use > selection', "bash", str(suite.BIN),
+            AWS_PROFILE="work", TERM="xterm-256color", COLORTERM="truecolor",
+        )
+        child.expect_exact("38;2;255;79;163m")
+        child.expect_exact("Choose a profile")
+        child.send("\r")
+        child.expect(pexpect.EOF)
+        self.assertRegex((self.home / "selection").read_text(), r"^work:[a-f0-9]{64}\n$")
+
+    def test_terminal_and_redirected_output(self):
+        self.env.pop("NO_COLOR")
+        for command in ("list", "status", "--help"):
+            self.assertNotIn("\x1b", self.call(command))
+            child = self.spawn(suite.BIN, command)
+            child.expect_exact("38;2;255;79;163m")
+            child.expect(pexpect.EOF)
+            for plain in ({"NO_COLOR": ""}, {"TERM": "dumb"}):
+                child = self.spawn(suite.BIN, command, **plain)
+                child.expect(pexpect.EOF)
+                self.assertNotIn("\x1b", child.before)
+
     def test_protected(self):
         self.call("protect", "prod", "on")
         self.call("default", "prod")

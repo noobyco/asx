@@ -162,25 +162,32 @@ func collision(name string, rc []byte) bool {
 }
 
 func (a *app) setup() error {
-	fmt.Print(`ASX — AWS Switch Exchange
+	t := terminal(os.Stdout)
+	if t.color {
+		fmt.Println("\n" + indent(t.banner(lastFrame)) + "\n")
+	} else {
+		fmt.Print(`ASX — AWS Switch Exchange
 A profile switcher for the Amazon Web Services Command Line Interface (AWS CLI).
 
 Switch between local emulators and AWS accounts.
 
 `)
+	}
 	path, err := a.rc()
 	if err != nil {
 		return err
 	}
-	fmt.Printf("AWS CLI %s · %s · %s\n", a.cli, shellType, path)
+	fmt.Println(t.notice(fmt.Sprintf("AWS CLI %s · %s · %s", a.cli, t.bold(shellType, sky), path), ""))
 	if vars := overrides(); len(vars) > 0 {
-		fmt.Println("Environment overrides:", strings.Join(vars, ", "))
+		fmt.Println(t.notice("Environment overrides: "+strings.Join(vars, ", "), amber))
 	}
 	if shellType == "bash" && os.Getenv("AWS_ENDPOINT_URL") == floci && a.profiles["floci"].name == "" {
-		fmt.Println("Global Floci settings detected. To migrate them, cancel setup and run asx migrate first.")
+		fmt.Println(t.notice("Global Floci settings detected. To migrate them, cancel setup and run asx migrate first.", amber))
 	}
 	if len(a.profiles) > 0 {
-		if err = a.list(); err != nil {
+		if t.color && interactive() {
+			fmt.Println(t.field("Profiles", strings.Join(a.names(), ", ")) + "\n")
+		} else if err = a.list(); err != nil {
 			return err
 		}
 	}
@@ -204,8 +211,7 @@ Switch between local emulators and AWS accounts.
 	}
 	var name string
 	if interactive() {
-		fmt.Fprintln(os.Stderr, "Choose the startup profile")
-		name, err = a.pick(def)
+		name, err = a.pick(def, true)
 	} else {
 		name, err = a.ask("Startup profile", def)
 	}
@@ -278,7 +284,7 @@ Switch between local emulators and AWS accounts.
 	if err != nil {
 		return err
 	}
-	fmt.Printf("\nPreview for %s\n%s\nRemove with %s remove --shell %s", path, script, shellName, shellType)
+	fmt.Printf("\n%s\n%s\n%s %s remove --shell %s", t.notice("Preview for "+path, pink), script, t.text("Remove with", muted), shellName, shellType)
 	if shellFile != "" {
 		fmt.Printf(" --rc %q", path)
 	}
@@ -296,7 +302,7 @@ Switch between local emulators and AWS accounts.
 		if err = apply(c); err != nil {
 			return err
 		}
-		fmt.Println("Open a new interactive shell to start using " + shellName + ".")
+		fmt.Println(t.notice("Open a new interactive shell to start using "+shellName+".", mint))
 	}
 	a.status()
 	if a.yes("Check " + a.cfg.Default + " now without switching?") {

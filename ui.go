@@ -9,8 +9,6 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"golang.org/x/term"
 )
 
@@ -18,22 +16,16 @@ func tty(f *os.File) bool { return term.IsTerminal(int(f.Fd())) }
 
 func interactive() bool { return tty(os.Stdin) && tty(os.Stderr) }
 
-func paint(text, color string, out *os.File) string {
-	if _, off := os.LookupEnv("NO_COLOR"); off || !tty(out) || color == "" || os.Getenv("TERM") == "dumb" {
-		return text
-	}
-	if n, ok := colors[color]; ok {
-		color = n
-	}
-	return lipgloss.NewStyle().Foreground(lipgloss.Color(color)).Render(text)
-}
-
 func (a *app) ask(question, def string) (string, error) {
-	fmt.Fprint(os.Stderr, question)
-	if def != "" {
-		fmt.Fprintf(os.Stderr, " [%s]", def)
+	t := terminal(os.Stderr)
+	if t.color {
+		fmt.Fprint(os.Stderr, "  "+t.bold("?", pink)+" ")
 	}
-	fmt.Fprint(os.Stderr, " > ")
+	fmt.Fprint(os.Stderr, t.bold(question, ""))
+	if def != "" {
+		fmt.Fprint(os.Stderr, t.text(" ["+def+"]", sky))
+	}
+	fmt.Fprint(os.Stderr, t.bold(" > ", pink))
 	s, err := a.input.ReadString('\n')
 	if err != nil {
 		return "", errors.New("input cancelled")
@@ -49,21 +41,24 @@ func (a *app) yes(question string) bool {
 	return e == nil && (strings.EqualFold(s, "y") || strings.EqualFold(s, "yes"))
 }
 
-func (a *app) state(p profile) string {
+func (a *app) state(p profile, t theme) string {
 	var labels []string
 	if p.name == active() {
-		labels = append(labels, "Active")
+		labels = append(labels, t.bold("Active", mint))
 	}
 	if p.name == a.cfg.Default {
-		labels = append(labels, "Default")
+		labels = append(labels, t.text("Default", sky))
 	}
 	if a.cfg.Profiles[p.name].Protected {
-		labels = append(labels, "Protected")
+		labels = append(labels, t.bold("Protected", amber))
 	}
-	return strings.Join(labels, " ")
+	return strings.Join(labels, t.text(" ", ""))
 }
 
 func (a *app) list() error {
+	if t := terminal(os.Stdout); t.color {
+		return a.profileList(t)
+	}
 	w := tabwriter.NewWriter(os.Stdout, 0, 4, 3, ' ', 0)
 	fmt.Fprintln(w, "PROFILE\tDESTINATION\tREGION\tCOLOR\tSTATE")
 	for _, name := range a.names() {
@@ -72,7 +67,7 @@ func (a *app) list() error {
 		if c == "" {
 			c = "-"
 		}
-		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", name, p.destination(), p.regionText(), c, a.state(p))
+		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", name, p.destination(), p.regionText(), c, a.state(p, theme{}))
 	}
 	if err := w.Flush(); err != nil {
 		return err
@@ -91,6 +86,7 @@ func (a *app) activeLabel() string {
 }
 
 func (a *app) status() {
+	t := terminal(os.Stdout)
 	p, exists := a.profiles[active()]
 	def := a.cfg.Default
 	if def == "" {
@@ -98,29 +94,41 @@ func (a *app) status() {
 	} else if _, ok := a.profiles[def]; !ok {
 		def += " (missing)"
 	}
-	fmt.Printf("Profile: %s\nStartup default: %s\n", a.activeLabel(), def)
+	if t.color {
+		fmt.Println("\n  " + t.heading("This terminal") + "\n")
+	}
+	fmt.Println(t.field("Profile", t.bold(a.activeLabel(), pink)))
+	fmt.Println(t.field("Startup default", t.text(def, sky)))
 	if exists {
-		fmt.Printf("Destination: %s\nRegion: %s\nState: %s\n", p.address(), p.regionText(), a.state(p))
+		fmt.Println(t.field("Destination", t.text(p.address(), sky)))
+		fmt.Println(t.field("Region", t.text(p.regionText(), lilac)))
+		fmt.Println(t.field("State", a.state(p, t)))
 	} else {
-		fmt.Println("Profile missing. Native AWS credential resolution may still apply.")
+		fmt.Println(t.notice("Profile missing. Native AWS credential resolution may still apply.", amber))
+	}
+	if t.color {
+		fmt.Println()
 	}
 	if a.verified(p) {
-		fmt.Println("Verified at selection (session may expire)")
+		fmt.Println(t.notice("Verified at selection (session may expire)", mint))
 	} else {
-		fmt.Println("Unverified")
+		fmt.Println(t.notice("Unverified", amber))
 	}
 	if names := a.conflicts(p); len(names) > 0 {
-		fmt.Println("Overrides (effective destination or identity may differ):", strings.Join(names, ", "))
+		fmt.Println(t.notice("Overrides (effective destination or identity may differ): "+strings.Join(names, ", "), amber))
 	} else {
-		fmt.Println("Overrides: none detected")
+		fmt.Println(t.field("Overrides", "none detected"))
 	}
 	for _, k := range []string{"AWS_PROFILE", "AWS_CONFIG_FILE", "AWS_SHARED_CREDENTIALS_FILE"} {
 		if os.Getenv(k) != "" {
-			fmt.Println("Environment:", k)
+			fmt.Println(t.field("Environment", t.text(k, silver)))
 		}
 	}
 	if name := a.suggestion(); name != "" {
-		fmt.Println("Project suggestion: asx use", name)
+		fmt.Println(t.notice("Project suggestion: asx use "+name, pink))
+	}
+	if t.color {
+		fmt.Println()
 	}
 }
 
@@ -176,7 +184,7 @@ func (a *app) prompt(shell []string) {
 		}
 		text += "]"
 		if len(shell) > 0 {
-			text = paint(text, pref.Color, os.Stderr)
+			text = terminal(os.Stderr).text(text, pref.Color)
 			ansi := regexp.MustCompile("\x1b\\[[0-9;]*m")
 			switch shell[0] {
 			case "bash":
@@ -190,76 +198,4 @@ func (a *app) prompt(shell []string) {
 	if name := a.suggestion(); name != "" {
 		fmt.Printf("[try asx use %s] ", name)
 	}
-}
-
-type picker struct {
-	a              *app
-	names          []string
-	cursor, height int
-	selected       string
-}
-
-func (m picker) Init() tea.Cmd { return nil }
-
-func (m picker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	switch k := msg.(type) {
-	case tea.WindowSizeMsg:
-		m.height = max(1, k.Height-5)
-	case tea.KeyPressMsg:
-		switch k.String() {
-		case "esc", "ctrl+c", "q":
-			return m, tea.Quit
-		case "up", "k":
-			m.cursor = max(0, m.cursor-1)
-		case "down", "j":
-			m.cursor = min(len(m.names)-1, m.cursor+1)
-		case "enter":
-			m.selected = m.names[m.cursor]
-			return m, tea.Quit
-		}
-	}
-	return m, nil
-}
-
-func (m picker) View() tea.View {
-	var b strings.Builder
-	fmt.Fprintln(&b, "Choose a profile")
-	start := max(0, m.cursor-m.height+1)
-	for i := start; i < min(len(m.names), start+m.height); i++ {
-		n := m.names[i]
-		p := m.a.profiles[n]
-		prefix := "  "
-		if i == m.cursor {
-			prefix = "› "
-		}
-		c := m.a.cfg.Profiles[n].Color
-		row := fmt.Sprintf("%s%-16s %-17s %-16s %-9s %s", prefix, n, p.destination(), p.regionText(), c, m.a.state(p))
-		fmt.Fprintln(&b, paint(row, c, os.Stderr))
-	}
-	fmt.Fprint(&b, "↑ ↓  Move    Enter  Select    Esc  Cancel")
-	return tea.NewView(b.String())
-}
-
-func (a *app) pick(initial string) (string, error) {
-	if len(a.profiles) == 0 {
-		return "", errors.New("no profiles, run asx init")
-	}
-	if !interactive() {
-		return "", errors.New("picker needs a terminal, use asx use <profile>")
-	}
-	m := picker{a: a, names: a.names(), height: 12}
-	for i, n := range m.names {
-		if n == initial {
-			m.cursor = i
-		}
-	}
-	result, err := tea.NewProgram(m, tea.WithOutput(os.Stderr), tea.WithInput(os.Stdin)).Run()
-	if err != nil {
-		return "", err
-	}
-	name := result.(picker).selected
-	if name == "" {
-		return "", errors.New("selection cancelled")
-	}
-	return name, nil
 }

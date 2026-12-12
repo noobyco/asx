@@ -43,6 +43,12 @@ asx status          # Confirm the account or emulator selected here
 aws s3 ls
 ```
 
+### Using the picker
+
+Move with ↑ and ↓ or `k` and `j`. Press Enter to choose a profile or Esc to leave the current one in place. **Active** marks this terminal’s profile, **Default** marks the startup choice, and **Protected** means ASX will ask you to confirm.
+
+When built from this checkout, ASX briefly lights up the header as the picker opens. You can move immediately. In a narrow terminal, the destination and region move below each profile name. Set `NO_COLOR=1` to turn off the colors and animation. Piping `asx list` or `asx status` keeps the plain text format.
+
 ## Add an AWS or local profile
 
 Run `asx add <name>` and choose a profile type when prompted. The name is up to you.
