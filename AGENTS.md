@@ -1,4 +1,10 @@
-# Contribution workflow
+# AGENTS.md
+
+This file is the only project instruction source for coding agents. It follows [AGENTS.md](https://agents.md/), the plain-Markdown format stewarded by the Agentic AI Foundation. OpenAI Codex, Claude Code, Cursor, Grok, GitHub Copilot, and other agents that read `AGENTS.md` use this file.
+
+Do not copy these instructions into a vendor directory or a second file such as `.cursor/rules`, `CLAUDE.md`, or `GEMINI.md`.
+
+## Contribution workflow
 
 New work starts on a feature branch cut from the latest `dev`. `main` changes only after an explicit confirmation.
 
