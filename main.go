@@ -23,7 +23,7 @@ type app struct {
 
 func main() {
 	if err := root().Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, "asx:", err)
+		reportError(err)
 		os.Exit(1)
 	}
 }
@@ -41,6 +41,7 @@ retrying a blocked switch. ASX never clears them. Refresh expired SSO
 sessions with asx login <profile>. Protection applies only to ASX switches.`,
 		Args: cobra.MaximumNArgs(1), SilenceErrors: true, SilenceUsage: true}
 	root.CompletionOptions.DisableDefaultCmd = true
+	installHelp(root)
 	root.PersistentPreRunE = func(c *cobra.Command, args []string) error {
 		var err error
 		a.files, err = locations()
@@ -74,7 +75,7 @@ sessions with asx login <profile>. Protection applies only to ASX switches.`,
 	}
 	selectArgs := func(args []string, apply bool) error {
 		if len(args) == 0 {
-			name, err := a.pick(active())
+			name, err := a.pick(active(), false)
 			if err != nil {
 				return a.unchanged(err)
 			}

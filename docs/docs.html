@@ -57,12 +57,14 @@
 <section id="switch">
 <h2>Switch</h2>
 <ul>
-<li><code>asx</code> opens a picker. Escape keeps the current profile.</li>
+<li><code>asx</code> opens the picker. Move with the arrow keys or <code>j</code> and <code>k</code>. Press Enter to choose or Escape to keep the current profile.</li>
+<li><code>asx list</code> shows which profile is active here, which is the startup default, and which require confirmation.</li>
 <li><code>asx work</code> or <code>asx use work</code> switches this terminal. Use <code>asx use</code> when the name matches a command.</li>
 <li><code>asx status</code> shows where the next <code>aws</code> command will go.</li>
 <li><code>asx default floci</code> saves a startup profile. <code>asx reset</code> applies it here.</li>
 <li><code>asx login work</code> renews an IAM Identity Center session.</li>
 </ul>
+<p id="picker-source">In builds from source, you can use the picker while the pink rings light up. Narrow windows show the region and destination below each name. Set <code>NO_COLOR=1</code> to turn off color and animation.</p>
 </section>
 
 <section id="add">

@@ -16,6 +16,8 @@
 
   const versionSelect = document.querySelector('#version')
   const installCommand = document.querySelector('#install-command')
+  const installNote = document.querySelector('#install-note')
+  const defaultNote = installNote?.textContent
   const copyStatus = document.querySelector('#copy-status')
   let platform = 'macos'
   let tag = ''
@@ -88,9 +90,10 @@
     const kicker = document.querySelector('#release-kicker')
     kicker.textContent = tag ? 'ASX ' + tag : 'ASX ' + newest
     kicker.href = releaseHref(tag)
-    document.querySelector('#install-note').textContent = info.windows === 'zip' && which === 'windows'
-      ? 'Download asx.exe from the release files, put it on your PATH, then run the command above.'
-      : 'The command checks the file, then installs it. Open a new terminal and run asx init.'
+    installNote.textContent = tag ? 'The command checks the file, then installs it. Open a new terminal and run asx init.' : defaultNote
+    if (info.windows === 'zip' && which === 'windows') {
+      installNote.textContent = 'Download asx.exe from the release files, put it on your PATH, then run the command above.'
+    }
     copyStatus.textContent = ''
     document.querySelectorAll('[data-platform]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.platform === platform))
@@ -100,6 +103,7 @@
   function renderDocs() {
     const info = infoFor(tag)
     const shown = tag || newest
+    document.querySelector('#picker-source').hidden = !!tag
     document.querySelector('#doc-kicker').textContent = tag ? shown : 'Latest · ' + newest
     document.querySelector('#doc-blurb').textContent = info.blurb
     const unix = document.querySelector('#doc-unix')
