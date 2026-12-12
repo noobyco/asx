@@ -26,7 +26,7 @@ To check the terminal layout, run the built binary with test profiles in a wide 
 
 People install the latest published GitHub Release. The homepage at [noobyco.github.io/asx](https://noobyco.github.io/asx/) shows the install command. The [documentation page](https://noobyco.github.io/asx/docs.html) follows the version chosen in the header. On macOS and Linux, [install.sh](https://noobyco.github.io/asx/install.sh) checks `checksums.txt` and copies `asx` to `~/.local/bin/asx`. On Windows, [install.ps1](https://raw.githubusercontent.com/noobyco/asx/main/docs/install.ps1) does the same for `asx.exe` and adds that folder to the user PATH. [v0.2.0](https://github.com/noobyco/asx/releases/tag/v0.2.0) is the current release.
 
-A tag named `v*.*.*` runs the release workflow. GoReleaser builds amd64 and arm64 archives for Linux, macOS and Windows, plus Debian and RPM packages and `checksums.txt`. It leaves the GitHub Release as a draft. Publish the draft after the asset names and checksums match the snapshot tests. The installer does not see drafts.
+A tag named `v*.*.*` runs the release workflow. GoReleaser builds amd64 and arm64 archives for Linux, macOS and Windows, plus Debian and RPM packages and `checksums.txt`. It leaves the GitHub Release as a draft. Follow the [release notes guide](../AGENTS.md#release-notes) to replace the generated commit list. Publish the draft after the asset names and checksums match the snapshot tests. The installer does not see drafts.
 
 The next release is a new tag. Do not move a tag that was already published. When you cut it, add that tag's install notes in `docs/site.js` and refresh the homepage, documentation page, README, and this file.
 

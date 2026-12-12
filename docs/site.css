@@ -35,6 +35,10 @@ header {
   min-height: 4.2rem;
 }
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--accent);
   font-weight: 800;
   letter-spacing: -0.06em;
   font-size: 1.35rem;
@@ -211,4 +215,12 @@ footer a { color: #ddd; }
   .version { margin-left: 0; order: 3; }
   .nav-links { order: 4; width: 100%; }
   .toc { position: static; grid-auto-flow: column; overflow: auto; }
+}
+@media (max-width: 420px) {
+  html { scroll-padding-top: 7rem; }
+  .toc { grid-auto-columns: max-content; }
+  .nav { display: grid; grid-template-columns: 1fr auto; }
+  .nav-links { order: 0; width: auto; justify-self: end; }
+  .btn-install { order: 4; }
+  .doc p code, .doc li code { overflow-wrap: anywhere; }
 }

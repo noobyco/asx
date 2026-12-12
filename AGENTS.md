@@ -26,9 +26,16 @@ git push -u origin HEAD
 
 ## Release notes
 
-When a release is created, replace the generated commit list with notes a non-programmer can follow. Cover only what is in that release: the commits reachable from its tag, not later work on `dev` or `main`.
+Replace the generated commit list with a short summary and four sections in this order. Use plain language that a non-programmer can follow.
 
-Write what a person can do and how they install it. Name the accounts, shells, and downloads in ordinary words. Leave out commit hashes, pull request numbers, and dependency bumps that do not change how someone uses ASX.
+1. **Install**. Give commands for this exact version and explain how to finish setup on each supported platform.
+2. **New features**. List what people can do for the first time in this release.
+3. **Fixes**. List the problems corrected in this release and explain what works now.
+4. **Downloads**. Help readers choose an attached file for their computer and explain how to check it.
+
+Use one bullet per feature or fix. Start with a **short name in bold** on its own line, then write a brief description below it. Keep both sections even if one has no entries. Say so in one sentence. Do not use a "What you can do" section.
+
+Compare the release tag with the previous published tag. For the first release, review all changes through its tag. Exclude later work, commit hashes, pull request numbers, and dependency updates that do not affect users.
 
 Keep the same published tag and download files. Update the notes on the existing GitHub release. Do not move the tag or rebuild the archives just to change the wording.
 
