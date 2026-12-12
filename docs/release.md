@@ -14,6 +14,7 @@ python3 tests/local.py ./asx
 goreleaser check
 goreleaser release --snapshot --clean
 bash tests/release.sh
+bash tests/install.sh
 ```
 
 The integration suite creates temporary homes with a stub CLI. The native routing test requires free loopback port 4566 and loopback DNS for localhost.floci.io. It starts its own HTTP fixture and uses isolated dummy credentials. Run it separately with CLI v1 and v2 first on PATH. CI exercises both. Real AWS sign-in and identity checks require a separate, authorized account test.
@@ -27,6 +28,7 @@ Use a single version tag and GitHub Release as the source for every channel. The
 - Before changing repository visibility, review package-name availability, Git author email privacy and the release credentials. Keep AWS profiles, local preferences and backups out of the repository and artifacts.
 - Run a snapshot build and the native smoke tests below. Once the release is ready for review, push a version tag such as `v0.1.0` to generate the draft. Verify the files and checksums before publishing.
 - Offer tarballs on macOS and Linux, ZIP files on Windows, and direct Debian and RPM installation through `apt install ./<package>.deb` or `dnf install ./<package>.rpm`. A public module also enables `go install github.com/noobyco/asx@<version>`.
+- Publish the GitHub Release when the draft looks right. `https://noobyco.github.io/asx/install.sh` installs the latest published release into `~/.local/bin/asx` and checks `checksums.txt` before it replaces the binary. A draft release is not downloadable, so the curl command fails until the release is public.
 - Evaluate Developer ID signing and notarization on macOS and Authenticode signing on Windows. Test downloaded artifacts with normal OS security settings before advertising either channel.
 
 ### 2. Add package managers

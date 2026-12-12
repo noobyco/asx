@@ -4,9 +4,19 @@ Switch between AWS accounts and local emulators from your terminal. Each shell c
 
 ## Quick start
 
-You’ll need Go 1.26+ to build from source and a recent AWS CLI v1 or v2. ASX supports Bash, Zsh, Fish, and PowerShell 7. AWS IAM Identity Center (SSO) requires AWS CLI v2.
+You’ll need a recent AWS CLI v1 or v2. ASX supports Bash, Zsh, Fish, and PowerShell 7. AWS IAM Identity Center (SSO) requires AWS CLI v2.
 
-From the repository checkout, build into a stable directory. On Unix, use `~/.local/bin` if it’s on your PATH and the `asx` name is free.
+On macOS or Linux:
+
+```sh
+curl -fsSL https://noobyco.github.io/asx/install.sh | bash
+```
+
+Open a new terminal and run `asx init`. The installer puts the binary at `~/.local/bin/asx` and adds that directory to your PATH when it is missing.
+
+On Windows, download `asx.exe` from the [latest release](https://github.com/noobyco/asx/releases/latest), put it on your PATH, then run `.\asx.exe init --shell pwsh --rc "$PROFILE"`.
+
+To build from a checkout instead, you need Go 1.26+. On Unix, use `~/.local/bin` if it’s on your PATH and the `asx` name is free.
 
 ```sh
 mkdir -p "$HOME/.local/bin"
