@@ -44,7 +44,10 @@ func (a *app) localChanges(name, endpoint, region string) ([]change, error) {
 }
 
 func (a *app) native(args ...string) error {
-	cmd := awsCommand(context.Background(), args...)
+	cmd, err := awsCommand(context.Background(), args...)
+	if err != nil {
+		return err
+	}
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr

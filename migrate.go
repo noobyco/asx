@@ -52,7 +52,10 @@ func verifyMigration(changes []change) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
 	defer cancel()
 	run := func(args ...string) (string, error) {
-		cmd := awsCommand(ctx, append(args, "--profile", "floci")...)
+		cmd, err := awsCommand(ctx, append(args, "--profile", "floci")...)
+		if err != nil {
+			return "", err
+		}
 		cmd.Env = nil
 		for _, item := range os.Environ() {
 			if !strings.HasPrefix(strings.ToUpper(item), "AWS_") {
