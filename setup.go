@@ -180,7 +180,9 @@ Switch between local emulators and AWS accounts.
 		fmt.Println("Global Floci settings detected. To migrate them, cancel setup and run asx migrate first.")
 	}
 	if len(a.profiles) > 0 {
-		a.list()
+		if err = a.list(); err != nil {
+			return err
+		}
 	}
 	if len(a.profiles) == 0 || a.yes("Add a new profile?") {
 		name, e := a.ask("New profile name", "")

@@ -60,7 +60,8 @@ func locations() (paths, error) {
 }
 
 func readOptional(path string) ([]byte, error) {
-	b, err := os.ReadFile(path)
+	cleaned := filepath.Clean(path)
+	b, err := os.ReadFile(cleaned)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}
