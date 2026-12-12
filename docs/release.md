@@ -18,19 +18,33 @@ bash tests/release.sh
 
 The integration suite creates temporary homes with a stub CLI. The native routing test requires free loopback port 4566 and loopback DNS for localhost.floci.io. It starts its own HTTP fixture and uses isolated dummy credentials. Run it separately with CLI v1 and v2 first on PATH. CI exercises both. Real AWS sign-in and identity checks require a separate, authorized account test.
 
-## Release checklist
+## Distribution rollout
 
-1. Confirm repository ownership, package names, trademark availability and license before publication. The module and manifest templates assume `github.com/noobyco/asx`. Update all coordinates together if needed.
-2. Validate the static guide by opening `docs/index.html`. To publish the guide, serve the docs directory through GitHub Pages. The demo is self-contained.
-3. After review, push a semantic version tag such as `v1.0.0`. CI runs the tests and GoReleaser creates a draft GitHub release with six archives, Debian and RPM packages and SHA-256 checksums. Verify on clean Linux, macOS and Windows hosts, including upgrades, repeated setup, hook removal, prompt recovery and native AWS profile retention.
-4. Inspect the draft, validate checksums and publish only after approval. A published module can then be installed with `go install github.com/noobyco/asx@latest`.
-5. Download the workflow's distribution-manifests artifact. Upload to package channels is disabled. Review URLs and hashes against the published release before promoting the following files.
+Use a single version tag and GitHub Release as the source for every channel. The current GoReleaser workflow builds amd64 and arm64 binaries for Linux, macOS and Windows, plus Debian and RPM packages, SHA-256 checksums and package manifests. It stages a draft release and leaves package-channel uploads disabled.
 
-| Channel | Generated artifact | Verification |
+### 1. Publish downloadable packages
+
+- Before changing repository visibility, review package-name availability, Git author email privacy and the release credentials. Keep AWS profiles, local preferences and backups out of the repository and artifacts.
+- Run a snapshot build and the native smoke tests below. Once the release is ready for review, push a version tag such as `v0.1.0` to generate the draft. Verify the files and checksums before publishing.
+- Offer tarballs on macOS and Linux, ZIP files on Windows, and direct Debian and RPM installation through `apt install ./<package>.deb` or `dnf install ./<package>.rpm`. A public module also enables `go install github.com/noobyco/asx@<version>`.
+- Evaluate Developer ID signing and notarization on macOS and Authenticode signing on Windows. Test downloaded artifacts with normal OS security settings before advertising either channel.
+
+### 2. Add package managers
+
+| Platform | Channel | Work to ship |
 | --- | --- | --- |
-| Homebrew | Homebrew tap under `Casks/asx.rb` | Install, upgrade and uninstall the cask on both architectures |
-| Scoop | Bucket manifest `asx.json` | Install, update and uninstall through a test bucket |
-| Arch AUR | Rename `asx-bin.pkgbuild` to `PKGBUILD` and `asx-bin.srcinfo` to `.SRCINFO` | Build in a clean chroot, inspect contents and exercise the package lifecycle |
-| Debian / RPM | GitHub release files for amd64 and arm64 | Verify checksums, inspect and exercise install, upgrade and removal in clean VMs |
+| macOS | Homebrew | Create `noobyco/homebrew-tap`, review the generated `Casks/asx.rb`, then publish it after the matching assets are public. Target command: `brew install --cask noobyco/tap/asx`. See [GoReleaser Homebrew casks](https://www.goreleaser.com/customization/publish/homebrew_casks/). |
+| Windows | Scoop | Create `noobyco/scoop-bucket`, review the generated `asx.json`, and test install and update via a test bucket before promoting it. |
+| Arch Linux | AUR | Confirm `asx-bin` is available. Review the generated `PKGBUILD` and `.SRCINFO`, validate the package in a clean Arch build environment, then submit it. |
+| Windows | WinGet | Follow Scoop with a portable ZIP manifest pointing to the same release assets. Validate locally and submit it to the community catalog. See [Microsoft's submission guide](https://learn.microsoft.com/en-us/windows/package-manager/package/repository). |
+| Debian and RPM distributions | APT and DNF repositories | Start with the downloadable packages. Add signed APT and RPM repositories if users need automatic updates through their system package manager. |
 
-Never distribute private backups, preferences or AWS files. Snapshot URLs are placeholders. Do not submit snapshot manifests to package registries.
+### 3. Test the installed CLI before promoting each channel
+
+1. On macOS Intel and Apple Silicon, Windows x64 and ARM64, and representative Linux distributions, install the package and check `asx --version` and `asx help`.
+2. Run `asx init` in an isolated home, reopen the shell, then verify profile switching, cancellation and prompt recovery. Use dummy profiles and a loopback emulator.
+3. Upgrade from the previous release and open a fresh shell without rerunning setup. The hook currently stores an absolute executable path. If a package manager removes a versioned install directory during upgrade, make the hook use a stable executable path before promoting that channel.
+4. Run `asx remove` before uninstalling the package. Verify that the shell starts cleanly and AWS profiles are retained.
+5. Compare manifest URLs and hashes against the published release. Download the workflow's distribution-manifests artifact for promotion. Snapshot URLs are placeholders.
+
+Keep the first package promotions manual. After two releases, automate the channels whose install, upgrade and removal checks are repeatable. Give each publishing job access only to its destination repository.

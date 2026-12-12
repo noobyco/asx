@@ -3,3 +3,12 @@
 /dist/
 /coverage.out
 __pycache__/
+
+# Local settings and backups can contain AWS credentials.
+.env
+.env.*
+.aws/
+.asx/
+config.toml
+credentials
+*.asx-*.bak
