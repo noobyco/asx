@@ -20,6 +20,8 @@ pwsh -File tests/install.ps1
 
 The integration suite creates temporary homes with a stub CLI. The native routing test requires free loopback port 4566 and loopback DNS for localhost.floci.io. It starts its own HTTP fixture and uses isolated dummy credentials. Run it separately with CLI v1 and v2 first on PATH. CI exercises both. Real AWS sign-in and identity checks require a separate, authorized account test.
 
+To check the terminal layout, run the built binary with test profiles in a wide window and a narrow split pane. Move the selection while the ASX header lights up, resize the pane, then press Escape. Check that the active, default and protected labels stay readable. Repeat with `NO_COLOR=1` for a static picker. Redirect `asx list` and `asx status` to check their plain text output.
+
 ## Releases
 
 People install the latest published GitHub Release. The homepage at [noobyco.github.io/asx](https://noobyco.github.io/asx/) shows the install command. The [documentation page](https://noobyco.github.io/asx/docs.html) follows the version chosen in the header. On macOS and Linux, [install.sh](https://noobyco.github.io/asx/install.sh) checks `checksums.txt` and copies `asx` to `~/.local/bin/asx`. On Windows, [install.ps1](https://raw.githubusercontent.com/noobyco/asx/main/docs/install.ps1) does the same for `asx.exe` and adds that folder to the user PATH. [v0.2.0](https://github.com/noobyco/asx/releases/tag/v0.2.0) is the current release.

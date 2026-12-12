@@ -95,7 +95,8 @@ func (a *app) identity(p profile) error {
 	if match == nil || match[2] != id.Account {
 		return errors.New("invalid STS identity ARN")
 	}
-	fmt.Fprintf(os.Stderr, "Account %s · %s\n", id.Account, match[3])
+	t := terminal(os.Stderr)
+	fmt.Fprintln(os.Stderr, t.notice("Account "+t.bold(id.Account, sky)+" · "+match[3], ""))
 	if expected := a.cfg.Profiles[p.name].Account; expected != "" && expected != id.Account {
 		return fmt.Errorf("account mismatch, expected %s", expected)
 	}
@@ -123,7 +124,7 @@ func (a *app) resolve(p profile) error {
 }
 
 func (a *app) check(p profile, switching bool) error {
-	fmt.Fprintf(os.Stderr, "%s → %s · %s\n", p.name, p.address(), p.regionText())
+	fmt.Fprintln(os.Stderr, terminal(os.Stderr).route(p))
 	if blocked := a.conflicts(p); len(blocked) > 0 {
 		return fmt.Errorf("conflicting overrides: %s. Review your environment and profile first", strings.Join(blocked, ", "))
 	}
