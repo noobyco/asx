@@ -1,6 +1,6 @@
 (function () {
   const releaseTag = /^v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/
-  const newest = 'v0.2.0'
+  const newest = 'v0.3.0'
   const described = {
     'v0.1.0': {
       label: 'First release',
@@ -8,8 +8,13 @@
       windows: 'zip'
     },
     'v0.2.0': {
-      label: 'Latest release',
+      label: 'PowerShell install',
       blurb: 'Install ASX with one command on macOS, Linux, and Windows. Choose an older tag here when you want that build.',
+      windows: 'powershell'
+    },
+    'v0.3.0': {
+      label: 'Latest release',
+      blurb: 'The terminal uses the same pink theme as this website, and the header shows the ASX logo.',
       windows: 'powershell'
     }
   }
@@ -171,6 +176,7 @@
     const device = navigator.userAgentData?.platform || navigator.platform || ''
     if (/win/i.test(device)) platform = 'windows'
   }
+  addTag('v0.3.0')
   addTag('v0.2.0')
   addTag('v0.1.0')
   remember(initial)
