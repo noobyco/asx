@@ -36,7 +36,7 @@ jobs:
         run: |
           python3 tests/local.py ./asx
           PATH=/tmp/asx-tests/bin:$PATH python tests/local.py ./asx
-      - uses: goreleaser/goreleaser-action@v6
+      - uses: goreleaser/goreleaser-action@v7
         with:
           version: v2.20.6
           args: release --snapshot --clean
